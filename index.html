@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="AranKo: robot de escritorio en el móvil">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>AranKo</title>
+<style>
+  :root { --fondo:#000; --texto:#cfe3ee; --tenue:#6f8fa0; --linea:#1d2a33; --panel:#0b1116; --acento:#00bfff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:var(--fondo); color:var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
+  button { font:inherit; color:inherit; }
+
+  /* ---------- Cara ---------- */
+  #pantalla { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+  #cara { width:100vw; height:100vh; max-width:calc(100vh * 0.75); display:block; touch-action:manipulation; }
+  #cara path { transition: fill .35s ease, d .35s ease; }
+  #mirada { transition: transform .6s ease; }
+  .ojo { transform-box: fill-box; transform-origin: center; transition: transform .09s ease-in; }
+  .parpadeo .ojo { transform: scaleY(0.08); }
+  #datos { position:fixed; left:0; right:0; bottom: calc(14px + env(safe-area-inset-bottom));
+    text-align:center; font-size:14px; color:#3f6070; pointer-events:none; letter-spacing:.5px; }
+
+  /* ---------- Barra inferior ---------- */
+  #barra { position:fixed; left:0; right:0; bottom:0; padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(8,14,18,.94); border-top:1px solid var(--linea);
+    display:flex; gap:6px; justify-content:space-around; transform:translateY(110%); transition:transform .25s ease; }
+  #barra.visible { transform:none; }
+  #barra button { flex:1; background:none; border:0; padding:6px 2px; font-size:12px; color:var(--texto);
+    display:flex; flex-direction:column; align-items:center; gap:3px; }
+  #barra svg { width:26px; height:26px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  #barra button.mic { color:#000; background:var(--acento); border-radius:14px; }
+
+  /* ---------- Paneles ---------- */
+  .panel { position:fixed; inset:0; background:var(--panel); display:none; flex-direction:column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); z-index:10; }
+  .panel.abierto { display:flex; }
+  .cab { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--linea); }
+  .cab h2 { margin:0; font-size:20px; font-weight:600; }
+  .cerrar { background:#16222b; border:0; border-radius:10px; padding:10px 16px; font-size:16px; }
+  .cuerpo { flex:1; overflow-y:auto; padding:14px 16px 24px; }
+  .tarjeta { background:#101a21; border:1px solid var(--linea); border-radius:14px; padding:14px; margin-bottom:12px; }
+  .grande { font-size:44px; font-weight:300; line-height:1.1; }
+  .tenue { color:var(--tenue); font-size:14px; }
+  .fila { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--linea); }
+  .fila:last-child { border-bottom:0; }
+  .boton { background:#16222b; border:1px solid #24343f; border-radius:12px; padding:12px 14px; font-size:16px; }
+  .boton.principal { background:var(--acento); color:#000; border-color:var(--acento); font-weight:600; }
+  .boton:disabled { opacity:.45; }
+  .botones { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  label { display:block; font-size:14px; color:var(--tenue); margin:14px 0 6px; }
+  input, select { width:100%; background:#0d151b; color:var(--texto); border:1px solid #24343f; border-radius:10px; padding:12px; font-size:16px; }
+  .aviso { color:#ffb366; font-size:14px; }
+  .ok { color:#6fdc8c; }
+  .error { color:#ff7a6b; font-size:14px; }
+  .correo .de { font-weight:600; }
+  .correo .asunto { margin-top:2px; }
+  .correo .vista { color:var(--tenue); font-size:14px; margin-top:4px; }
+
+  /* Conversación */
+  #charla { display:flex; flex-direction:column; gap:8px; }
+  .msg { max-width:85%; padding:10px 12px; border-radius:14px; line-height:1.35; white-space:pre-wrap; }
+  .msg.yo { align-self:flex-end; background:#0f3a4d; }
+  .msg.aranko { align-self:flex-start; background:#16222b; }
+  .msg.sistema { align-self:center; background:none; color:var(--tenue); font-size:13px; }
+  #escribir { display:flex; gap:8px; padding:10px 16px; border-top:1px solid var(--linea); }
+  #escribir input { flex:1; }
+  #btnMic { width:52px; flex:none; border-radius:50%; padding:0; background:var(--acento); color:#000; border:0; }
+  #btnMic.escuchando { background:#ff4f6b; }
+  #btnMic svg { width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; }
+  canvas { width:100%; height:90px; display:block; }
+</style>
+</head>
+<body>
+
+<div id="pantalla">
+  <svg id="cara" viewBox="0 0 240 320" aria-label="Cara de AranKo">
+    <rect width="240" height="320" fill="#000"/>
+    <g id="mirada">
+      <g id="ladoI"><path class="ceja" id="cejaI"/><path class="ojo" id="ojoI"/></g>
+      <g transform="translate(240,0) scale(-1,1)"><g id="ladoD"><path class="ceja" id="cejaD"/><path class="ojo" id="ojoD"/></g></g>
+    </g>
+    <g id="reloj" fill="#5f8fa6"></g>
+  </svg>
+</div>
+<div id="datos"></div>
+
+<nav id="barra" aria-label="Menú">
+  <button data-abre="hablar" class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Hablar</button>
+  <button data-abre="tiempo"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1M8 20h9a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 20z"/></svg>Tiempo</button>
+  <button data-abre="btc"><svg viewBox="0 0 24 24"><path d="M8 5h6a3 3 0 0 1 0 6H8zM8 11h7a3.5 3.5 0 0 1 0 7H8zM8 5v13M10 3v2M13 3v2M10 18v2M13 18v2"/></svg>BTC</button>
+  <button data-abre="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+  <button data-abre="correo"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Correo</button>
+  <button data-abre="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
+</nav>
+
+<!-- Hablar -->
+<section class="panel" id="p-hablar">
+  <div class="cab"><h2>Hablar con AranKo</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo"><div id="charla"></div></div>
+  <form id="escribir" autocomplete="off">
+    <input id="texto" placeholder="Escribe o pulsa el micrófono" enterkeyhint="send">
+    <button type="button" id="btnMic" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  </form>
+</section>
+
+<!-- Tiempo -->
+<section class="panel" id="p-tiempo">
+  <div class="cab"><h2>Tiempo</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div class="tarjeta"><div class="tenue" id="tCiudad">—</div><div class="grande" id="tTemp">—</div><div id="tDesc">Cargando…</div><div class="tenue" id="tViento"></div></div>
+    <div class="tarjeta" id="tDias"></div>
+    <div class="tenue" id="tAct"></div>
+    <div class="botones"><button class="boton" id="tRefrescar">Actualizar</button></div>
+  </div>
+</section>
+
+<!-- BTC -->
+<section class="panel" id="p-btc">
+  <div class="cab"><h2>Bitcoin</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div class="tarjeta"><div class="grande" id="bUsd">—</div><div id="bEur" class="tenue">—</div><div id="bCambio">Cargando…</div></div>
+    <div class="tarjeta"><div class="tenue">Últimas 24 h (dólares)</div><canvas id="bGrafica" width="600" height="180"></canvas><div class="tenue" id="bRango"></div></div>
+    <div class="tenue" id="bAct"></div>
+    <div class="botones"><button class="boton" id="bRefrescar">Actualizar</button></div>
+    <p class="tenue">Datos públicos de CoinGecko. Solo informativos.</p>
+  </div>
+</section>
+
+<!-- Agenda -->
+<section class="panel" id="p-agenda">
+  <div class="cab"><h2>Agenda</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div id="aEstado" class="tenue"></div>
+    <div id="aLista"></div>
+    <div class="botones"><button class="boton principal" id="aConectar">Conectar Google</button><button class="boton" id="aRefrescar">Actualizar</button></div>
+  </div>
+</section>
+
+<!-- Correo -->
+<section class="panel" id="p-correo">
+  <div class="cab"><h2>Correo sin leer</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div id="cEstado" class="tenue"></div>
+    <div id="cLista"></div>
+    <div class="botones"><button class="boton principal" id="cConectar">Conectar Google</button><button class="boton" id="cRefrescar">Actualizar</button><button class="boton" id="cResumir">Resúmemelo en voz</button></div>
+    <p class="tenue">Los correos solo se envían a Gemini cuando pulsas «Resúmemelo en voz» o se lo pides hablando.</p>
+  </div>
+</section>
+
+<!-- Ajustes -->
+<section class="panel" id="p-ajustes">
+  <div class="cab"><h2>Ajustes</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div class="tarjeta">
+      <strong>Gemini</strong>
+      <label for="sClave">Clave de Gemini (se guarda solo en este móvil)</label>
+      <input id="sClave" type="password" autocomplete="off" placeholder="AIza…">
+      <label for="sModelo">Modelo</label>
+      <select id="sModelo"></select>
+      <div class="botones"><button class="boton" id="sBuscarModelos">Buscar modelos con mi clave</button><button class="boton" id="sProbar">Probar Gemini</button></div>
+      <div id="sGeminiEstado" class="tenue"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Tiempo</strong>
+      <label for="sCiudad">Ciudad</label>
+      <input id="sCiudad" placeholder="Madrid">
+      <div class="botones"><button class="boton" id="sBuscarCiudad">Buscar ciudad</button><button class="boton" id="sUbicacion">Usar mi ubicación</button></div>
+      <div id="sCiudadEstado" class="tenue"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Google (agenda y correo)</strong>
+      <label for="sCliente">ID de cliente de Google (termina en .apps.googleusercontent.com)</label>
+      <input id="sCliente" autocomplete="off" placeholder="1234…apps.googleusercontent.com">
+      <div class="botones"><button class="boton" id="sDesconectar">Desconectar Google</button></div>
+      <div id="sGoogleEstado" class="tenue"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Pantalla y voz</strong>
+      <div class="fila"><span>AranKo habla en voz alta</span><input type="checkbox" id="sVoz" style="width:auto"></div>
+      <div class="fila"><span>Pantalla siempre encendida</span><input type="checkbox" id="sPantalla" style="width:auto"></div>
+      <div class="fila"><span>Tiempo y BTC bajo la cara</span><input type="checkbox" id="sDatos" style="width:auto"></div>
+      <div class="botones"><button class="boton" id="sProbarCaras">Ver las 9 caras</button></div>
+    </div>
+    <p class="tenue">AranKo v1 (fase 1, sin carrito).</p>
+  </div>
+</section>
+
+<script>
+"use strict";
+/* =====================================================================
+   AranKo PWA · fase 1 (móvil quieto)
+   Nada de claves dentro del código: la clave de Gemini y el ID de
+   cliente de Google se escriben en Ajustes y se guardan en este móvil.
+   ===================================================================== */
+
+// ---------- Almacenamiento seguro (por si localStorage falla) ----------
+const guardado = {
+  leer(k, def) { try { const v = localStorage.getItem("aranko_" + k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
+  poner(k, v) { try { localStorage.setItem("aranko_" + k, JSON.stringify(v)); } catch (e) {} },
+  quitar(k) { try { localStorage.removeItem("aranko_" + k); } catch (e) {} }
+};
+const ajustes = {
+  clave: guardado.leer("clave", ""),
+  modelo: guardado.leer("modelo", "gemini-3.5-flash"),
+  ciudad: guardado.leer("ciudad", { nombre: "Madrid", lat: 40.4168, lon: -3.7038 }),
+  cliente: guardado.leer("cliente", ""),
+  voz: guardado.leer("voz", true),
+  pantalla: guardado.leer("pantalla", true),
+  datos: guardado.leer("datos", true)
+};
+const $ = (id) => document.getElementById(id);
+function texto(el, t) { el.textContent = t; return el; }
+function crear(tag, clase, t) { const e = document.createElement(tag); if (clase) e.className = clase; if (t !== undefined) e.textContent = t; return e; }
+
+// =====================================================================
+// 1. CARAS
+// =====================================================================
+function rr(x, y, w, h, r) {   // rectángulo redondeado como path
+  return `M${x+r},${y} H${x+w-r} Q${x+w},${y} ${x+w},${y+r} V${y+h-r} Q${x+w},${y+h} ${x+w-r},${y+h} H${x+r} Q${x},${y+h} ${x},${y+h-r} V${y+r} Q${x},${y} ${x+r},${y} Z`;
+}
+function elipse(cx, cy, rx, ry) {
+  return `M${cx-rx},${cy} A${rx},${ry} 0 1 0 ${cx+rx},${cy} A${rx},${ry} 0 1 0 ${cx-rx},${cy} Z`;
+}
+// Ceja-cuerno: base inclinada y punta hacia arriba (lado izquierdo; el derecho es espejo)
+const CEJA = "M36,64 C38,44 48,26 58,16 C72,28 92,48 106,70 C84,60 58,58 36,64 Z";
+const CEJA_ALTA = "M36,52 C38,32 48,14 58,4 C72,16 92,36 106,58 C84,48 58,46 36,52 Z";
+const CEJA_BAJA = "M38,92 C42,78 50,66 58,60 C72,68 92,82 106,98 C84,90 60,88 38,92 Z";
+
+const CARAS = {
+  normal:      { color:"#00b8f5", ceja:CEJA, ojo:rr(38,74,64,96,22) },
+  contento:    { color:"#00d4f0", ceja:"M36,72 C38,52 48,34 58,26 C72,36 92,56 106,78 C84,68 58,66 36,72 Z",
+                 ojo:"M38,148 C38,104 102,104 102,148 C86,132 54,132 38,148 Z" },
+  triste:      { color:"#3d6cff", ceja:"M30,84 L104,58 C108,57 110,60 108,64 L104,72 L32,98 C28,99 26,96 27,93 Z",
+                 ojo:"M38,104 L102,82 V150 Q102,170 82,170 H58 Q38,170 38,150 Z" },
+  enfadado:    { color:"#ff4426", ceja:"M32,58 L104,84 C108,85 109,89 106,92 L100,98 L30,72 C26,71 25,67 28,64 Z",
+                 ojo:"M38,80 L102,104 V150 Q102,170 82,170 H58 Q38,170 38,150 Z" },
+  sorprendido: { color:"#00eef2", ceja:CEJA_ALTA, ojo:elipse(70,124,34,50) },
+  sueno:       { color:"#1288c0", ceja:"M38,86 C42,70 50,58 58,52 C72,60 92,74 106,92 C84,84 60,82 38,86 Z",
+                 ojo:rr(38,116,64,34,17) },
+  enamorado:   { color:"#ff4fa8", ceja:CEJA, ojo:"M38,168 C38,90 102,90 102,168 C86,148 54,148 38,168 Z" },
+  pensando:    { color:"#93c6ff", ceja:CEJA_ALTA, ojo:rr(38,70,64,94,22),
+                 cejaD:"M36,76 C40,60 50,46 60,40 C74,48 92,62 106,80 C84,74 58,72 36,76 Z", ojoD:rr(38,84,64,84,22) },
+  dormido:     { color:"#1d7b98", ceja:"M30,92 C46,70 84,64 108,70 C92,76 66,84 50,104 C44,98 36,95 30,92 Z",
+                 ojo:rr(40,150,62,7,3.5) }
+};
+const LISTA_CARAS = Object.keys(CARAS);
+
+let caraActual = "";
+function ponerCara(nombre) {
+  const c = CARAS[nombre] || CARAS.normal;
+  caraActual = CARAS[nombre] ? nombre : "normal";
+  for (const id of ["cejaI","ojoI","cejaD","ojoD"]) $(id).style.fill = c.color;
+  $("cejaI").setAttribute("d", c.ceja);
+  $("ojoI").setAttribute("d", c.ojo);
+  $("cejaD").setAttribute("d", c.cejaD || c.ceja);
+  $("ojoD").setAttribute("d", c.ojoD || c.ojo);
+  $("reloj").setAttribute("fill", caraActual === "dormido" || caraActual === "sueno" ? "#3c6274" : "#5f8fa6");
+}
+
+// Parpadeo y mirada
+function parpadear() {
+  if (caraActual === "dormido") return;
+  const g = $("mirada");
+  g.classList.add("parpadeo");
+  setTimeout(() => g.classList.remove("parpadeo"), 140);
+}
+(function cicloParpadeo() {
+  setTimeout(() => { parpadear(); if (Math.random() < 0.2) setTimeout(parpadear, 260); cicloParpadeo(); }, 2500 + Math.random() * 4000);
+})();
+setInterval(() => {
+  if (caraActual === "dormido" || caraActual === "sueno") { $("mirada").style.transform = ""; return; }
+  const dx = Math.round((Math.random() - 0.5) * 12), dy = Math.round((Math.random() - 0.5) * 6);
+  $("mirada").style.transform = Math.random() < 0.4 ? "" : `translate(${dx}px, ${dy}px)`;
+}, 3500);
+
+// Reloj con letra de píxeles (5 × 7)
+const PIX = {
+  "0":["01110","10001","10011","10101","11001","10001","01110"],
+  "1":["00100","01100","00100","00100","00100","00100","01110"],
+  "2":["01110","10001","00001","00010","00100","01000","11111"],
+  "3":["11110","00001","00001","01110","00001","00001","11110"],
+  "4":["00010","00110","01010","10010","11111","00010","00010"],
+  "5":["11111","10000","11110","00001","00001","10001","01110"],
+  "6":["00110","01000","10000","11110","10001","10001","01110"],
+  "7":["11111","00001","00010","00100","01000","01000","01000"],
+  "8":["01110","10001","10001","01110","10001","10001","01110"],
+  "9":["01110","10001","10001","01111","00001","00010","01100"],
+  ":":["0","0","1","0","1","0","0"]
+};
+function dibujarReloj() {
+  const d = new Date();
+  const t = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  const p = 3.4, hueco = 2 * p;
+  let ancho = 0;
+  for (const ch of t) ancho += PIX[ch][0].length * p + hueco;
+  ancho -= hueco;
+  let x = (240 - ancho) / 2;
+  const y = 262;
+  let rects = "";
+  for (const ch of t) {
+    const g = PIX[ch];
+    g.forEach((fila, j) => { [...fila].forEach((b, i) => { if (b === "1") rects += `<rect x="${(x + i*p).toFixed(1)}" y="${(y + j*p).toFixed(1)}" width="${(p-0.6).toFixed(1)}" height="${(p-0.6).toFixed(1)}"/>`; }); });
+    x += g[0].length * p + hueco;
+  }
+  $("reloj").innerHTML = rects;   // solo rectángulos generados aquí, sin datos externos
+}
+dibujarReloj();
+setInterval(dibujarReloj, 10000);
+
+// Estado de ánimo: base según hora e inactividad, más caras temporales
+let ultimaActividad = Date.now();
+let caraTemporal = null, finTemporal = 0;
+function caraBase() {
+  const h = new Date().getHours();
+  const quieto = (Date.now() - ultimaActividad) / 60000;
+  if (h >= 0 && h < 7) return "dormido";
+  if (quieto > 10) return "dormido";
+  if (quieto > 5 || h >= 23) return "sueno";
+  return "normal";
+}
+function mostrarCara(nombre, ms) {
+  caraTemporal = nombre; finTemporal = ms ? Date.now() + ms : Infinity;
+  ponerCara(nombre);
+}
+function soltarCara() { caraTemporal = null; finTemporal = 0; ponerCara(caraBase()); }
+setInterval(() => {
+  if (caraTemporal && Date.now() > finTemporal) caraTemporal = null;
+  const objetivo = caraTemporal || caraBase();
+  if (objetivo !== caraActual) ponerCara(objetivo);
+}, 1000);
+ponerCara(caraBase());
+
+// =====================================================================
+// 2. INTERFAZ: barra y paneles
+// =====================================================================
+let temporizadorBarra = null;
+function mostrarBarra() {
+  $("barra").classList.add("visible");
+  clearTimeout(temporizadorBarra);
+  temporizadorBarra = setTimeout(() => $("barra").classList.remove("visible"), 8000);
+}
+document.addEventListener("pointerdown", () => {
+  const dormia = caraActual === "dormido";
+  ultimaActividad = Date.now();
+  if (dormia) mostrarCara("sorprendido", 2000);
+  desbloquearVoz();
+}, true);
+$("cara").addEventListener("click", () => {
+  if ($("barra").classList.contains("visible")) { $("barra").classList.remove("visible"); return; }
+  mostrarBarra();
+});
+
+const alAbrir = {};
+function hayPanelAbierto() { return !!document.querySelector(".panel.abierto"); }
+function abrirPanel(nombre) {
+  // Una entrada en el historial para que el botón «atrás» de Android cierre el panel en vez de salir
+  if (!hayPanelAbierto()) history.pushState({ panel: nombre }, "");
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("abierto"));
+  $("p-" + nombre).classList.add("abierto");
+  $("barra").classList.remove("visible");
+  if (alAbrir[nombre]) alAbrir[nombre]();
+}
+function cerrarPaneles() {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("abierto"));
+  if (history.state && history.state.panel) history.back();
+}
+window.addEventListener("popstate", () => { document.querySelectorAll(".panel").forEach(p => p.classList.remove("abierto")); });
+document.querySelectorAll("[data-abre]").forEach(b => b.addEventListener("click", (e) => { e.stopPropagation(); abrirPanel(b.dataset.abre); }));
+document.querySelectorAll(".cerrar").forEach(b => b.addEventListener("click", cerrarPaneles));
+
+// Línea de datos bajo la cara
+function pintarDatos() {
+  const partes = [];
+  if (estadoTiempo.actual) partes.push(Math.round(estadoTiempo.actual.temperature_2m) + "°");
+  if (estadoBtc.usd) partes.push("BTC " + formatoNum(estadoBtc.usd, 0) + " $");
+  texto($("datos"), ajustes.datos ? partes.join("   ·   ") : "");
+}
+function formatoNum(n, dec) { return Number(n).toLocaleString("es-ES", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+function horaCorta(d) { return d.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }); }
+
+// =====================================================================
+// 3. VOZ (hablar y escuchar)
+// =====================================================================
+let vozEs = null;
+function elegirVoz() {
+  const voces = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  vozEs = voces.find(v => v.lang === "es-ES") || voces.find(v => v.lang && v.lang.startsWith("es")) || null;
+}
+if (window.speechSynthesis) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+let vozDesbloqueada = false;
+function desbloquearVoz() {
+  if (vozDesbloqueada || !window.speechSynthesis) return;
+  vozDesbloqueada = true;
+  try { const u = new SpeechSynthesisUtterance(""); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+}
+function decir(t) {
+  if (!ajustes.voz || !window.speechSynthesis || !t) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "es-ES"; if (vozEs) u.voice = vozEs; u.rate = 1.02;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+const Reconocedor = window.SpeechRecognition || window.webkitSpeechRecognition;
+let escuchando = false, reco = null;
+function escuchar() {
+  if (!Reconocedor) { anotar("sistema", "Este navegador no reconoce la voz. Escribe el mensaje."); return; }
+  if (escuchando) { try { reco.stop(); } catch (e) {} return; }
+  reco = new Reconocedor();
+  reco.lang = "es-ES"; reco.interimResults = false; reco.maxAlternatives = 1;
+  reco.onstart = () => { escuchando = true; $("btnMic").classList.add("escuchando"); mostrarCara("sorprendido", 1500); };
+  reco.onend = () => { escuchando = false; $("btnMic").classList.remove("escuchando"); };
+  reco.onerror = (e) => {
+    escuchando = false; $("btnMic").classList.remove("escuchando");
+    if (e.error === "not-allowed") anotar("sistema", "Chrome no tiene permiso para el micrófono. Actívalo en los permisos del sitio.");
+    else if (e.error !== "no-speech" && e.error !== "aborted") anotar("sistema", "No te he entendido (" + e.error + ").");
+  };
+  reco.onresult = (e) => { const t = e.results[0][0].transcript.trim(); if (t) enviar(t); };
+  try { reco.start(); } catch (e) {}
+}
+$("btnMic").addEventListener("click", escuchar);
+$("escribir").addEventListener("submit", (e) => { e.preventDefault(); const t = $("texto").value.trim(); if (t) { $("texto").value = ""; enviar(t); } });
+
+function anotar(quien, t) {
+  const m = crear("div", "msg " + quien, t);
+  $("charla").appendChild(m);
+  m.scrollIntoView({ block: "end" });
+}
+
+// =====================================================================
+// 4. GEMINI
+// =====================================================================
+const historial = [];   // solo en memoria; se borra al cerrar la app
+const PALABRAS_AGENDA = /\b(agenda|calendario|cita|citas|evento|eventos|reuni[oó]n|qu[eé] tengo)\b/i;
+const PALABRAS_CORREO = /\b(correo|correos|mail|mails|email|emails|bandeja)\b/i;
+
+function contexto(conAgenda, conCorreo) {
+  const ahora = new Date();
+  let c = "Fecha y hora: " + ahora.toLocaleString("es-ES", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) + ".";
+  if (estadoTiempo.actual) c += ` Tiempo en ${ajustes.ciudad.nombre}: ${Math.round(estadoTiempo.actual.temperature_2m)} °C, ${descTiempo(estadoTiempo.actual.weather_code)}.`;
+  if (estadoTiempo.dias) c += ` Mañana: ${descTiempo(estadoTiempo.dias.weather_code[1])}, ${Math.round(estadoTiempo.dias.temperature_2m_min[1])}–${Math.round(estadoTiempo.dias.temperature_2m_max[1])} °C, lluvia ${estadoTiempo.dias.precipitation_probability_max[1] ?? "?"} %.`;
+  if (estadoBtc.usd) c += ` Bitcoin: ${formatoNum(estadoBtc.usd, 0)} $ (${estadoBtc.cambio >= 0 ? "+" : ""}${formatoNum(estadoBtc.cambio, 1)} % en 24 h).`;
+  if (conAgenda) {
+    if (estadoAgenda.eventos) c += " Agenda de hoy y mañana: " + (estadoAgenda.eventos.length ? estadoAgenda.eventos.map(e => `${e.dia} ${e.hora} ${e.titulo}`).join("; ") : "sin eventos") + ".";
+    else c += " La agenda no está conectada.";
+  }
+  if (conCorreo) {
+    if (estadoCorreo.mensajes) c += " Correos sin leer: " + (estadoCorreo.mensajes.length ? estadoCorreo.mensajes.map(m => `De ${m.de}: «${m.asunto}» — ${m.vista}`).join(" | ") : "ninguno") + ".";
+    else c += " El correo no está conectado.";
+  }
+  return c;
+}
+const INSTRUCCION = `Eres AranKo, un pequeño robot de escritorio que vive en el móvil de iNK (Iñaki), médico.
+Hablas en español de España, cercano y con algo de humor, como un amigo. Respuestas cortas (1 a 3 frases) porque se leen en voz alta: sin listas, sin markdown, sin emojis.
+Si te dan contexto (hora, tiempo, bitcoin, agenda, correo), úsalo solo cuando venga a cuento. No inventes datos que no estén en el contexto.
+Sobre bitcoin das información, nunca consejos de inversión.
+Elige la cara que mejor acompaña tu respuesta: ${LISTA_CARAS.join(", ")}.`;
+
+let pensandoAhora = false;
+async function enviar(t) {
+  ultimaActividad = Date.now();
+  if (!$("p-hablar").classList.contains("abierto")) abrirPanel("hablar");
+  anotar("yo", t);
+  // Respuestas locales que no necesitan Gemini
+  if (/^(qu[eé] hora es|dime la hora)\??$/i.test(t)) { const r = "Son las " + horaCorta(new Date()) + "."; anotar("aranko", r); decir(r); mostrarCara("contento", 4000); return; }
+  if (!ajustes.clave) { const r = "Necesito tu clave de Gemini. Ponla en Ajustes."; anotar("sistema", r); decir(r); mostrarCara("triste", 4000); return; }
+  if (pensandoAhora) { anotar("sistema", "Espera, todavía estoy pensando la respuesta anterior."); return; }
+  const conAgenda = PALABRAS_AGENDA.test(t), conCorreo = PALABRAS_CORREO.test(t);
+  pensandoAhora = true;
+  mostrarCara("pensando");
+  try {
+    if (conAgenda && tokenValido()) await cargarAgenda();
+    if (conCorreo && tokenValido()) await cargarCorreo();
+    const r = await preguntarGemini(t, contexto(conAgenda, conCorreo));
+    anotar("aranko", r.texto);
+    decir(r.texto);
+    mostrarCara(r.cara, 8000);
+  } catch (e) {
+    anotar("sistema", e.message);
+    mostrarCara("triste", 5000);
+  } finally {
+    pensandoAhora = false;
+  }
+}
+
+async function preguntarGemini(pregunta, ctx) {
+  const contenidoUsuario = { role: "user", parts: [{ text: `[Contexto: ${ctx}]\n${pregunta}` }] };
+  const cuerpo = {
+    systemInstruction: { parts: [{ text: INSTRUCCION }] },
+    contents: [...historial.slice(-10), contenidoUsuario],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: { type: "OBJECT", properties: { cara: { type: "STRING", enum: LISTA_CARAS }, texto: { type: "STRING" } }, required: ["cara", "texto"] }
+    }
+  };
+  const ctrl = new AbortController();
+  const tope = setTimeout(() => ctrl.abort(), 30000);
+  let resp;
+  try {
+    resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ajustes.modelo)}:generateContent`, {
+      method: "POST", signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": ajustes.clave },
+      body: JSON.stringify(cuerpo)
+    });
+  } catch (e) {
+    throw new Error(e.name === "AbortError" ? "Gemini ha tardado demasiado. Prueba otra vez." : "Sin conexión con Gemini. ¿Hay internet?");
+  } finally { clearTimeout(tope); }
+  const datos = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const msg = (datos.error && datos.error.message) || ("error " + resp.status);
+    if (resp.status === 400 && /API key/i.test(msg)) throw new Error("La clave de Gemini no es válida. Revísala en Ajustes.");
+    if (resp.status === 404) throw new Error(`El modelo «${ajustes.modelo}» no existe. En Ajustes, pulsa «Buscar modelos con mi clave».`);
+    if (resp.status === 429) throw new Error("Has llegado al límite de uso de Gemini. Espera un poco.");
+    throw new Error("Gemini dice: " + msg);
+  }
+  const partes = (datos.candidates && datos.candidates[0] && datos.candidates[0].content && datos.candidates[0].content.parts) || [];
+  const bruto = partes.filter(p => p.text && !p.thought).map(p => p.text).join("").trim();
+  if (!bruto) throw new Error("Gemini no ha devuelto respuesta (puede que la haya bloqueado).");
+  let r;
+  try { r = JSON.parse(bruto); } catch (e) { r = { cara: "normal", texto: bruto }; }
+  if (!LISTA_CARAS.includes(r.cara)) r.cara = "normal";
+  r.texto = String(r.texto || "").trim() || "…";
+  historial.push({ role: "user", parts: [{ text: pregunta }] }, { role: "model", parts: [{ text: r.texto }] });
+  if (historial.length > 20) historial.splice(0, historial.length - 20);
+  return r;
+}
+
+async function buscarModelos() {
+  const est = $("sGeminiEstado");
+  if (!ajustes.clave) { texto(est, "Primero escribe tu clave."); return; }
+  texto(est, "Buscando…");
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": ajustes.clave } });
+    const d = await r.json();
+    if (!r.ok) throw new Error((d.error && d.error.message) || r.status);
+    const modelos = (d.models || [])
+      .filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /gemini/i.test(m.name) && !/(image|tts|audio|embedding|live)/i.test(m.name))
+      .map(m => m.name.replace(/^models\//, ""));
+    if (!modelos.length) throw new Error("no hay modelos de texto disponibles");
+    rellenarModelos(modelos);
+    if (!modelos.includes(ajustes.modelo)) {
+      ajustes.modelo = modelos.find(m => /flash/.test(m) && !/lite/.test(m)) || modelos[0];
+      guardado.poner("modelo", ajustes.modelo);
+      $("sModelo").value = ajustes.modelo;
+    }
+    texto(est, `${modelos.length} modelos. Elegido: ${ajustes.modelo}.`);
+  } catch (e) { texto(est, "No he podido listar los modelos: " + e.message); }
+}
+function rellenarModelos(lista) {
+  const s = $("sModelo"); s.innerHTML = "";
+  const todos = Array.from(new Set([ajustes.modelo, ...lista]));
+  for (const m of todos) { const o = crear("option", "", m); o.value = m; s.appendChild(o); }
+  s.value = ajustes.modelo;
+}
+
+// =====================================================================
+// 5. TIEMPO (Open-Meteo, sin clave)
+// =====================================================================
+const estadoTiempo = guardado.leer("cacheTiempo", {});
+const WMO = { 0:"despejado", 1:"casi despejado", 2:"parcialmente nuboso", 3:"cubierto", 45:"niebla", 48:"niebla con escarcha",
+  51:"llovizna débil", 53:"llovizna", 55:"llovizna intensa", 56:"llovizna helada", 57:"llovizna helada intensa",
+  61:"lluvia débil", 63:"lluvia", 65:"lluvia fuerte", 66:"lluvia helada", 67:"lluvia helada fuerte",
+  71:"nieve débil", 73:"nieve", 75:"nieve fuerte", 77:"granos de nieve", 80:"chubascos débiles", 81:"chubascos", 82:"chubascos fuertes",
+  85:"chubascos de nieve", 86:"chubascos de nieve fuertes", 95:"tormenta", 96:"tormenta con granizo", 99:"tormenta con granizo fuerte" };
+function descTiempo(c) { return WMO[c] || "tiempo desconocido"; }
+async function cargarTiempo() {
+  const { lat, lon } = ajustes.ciudad;
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`;
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    estadoTiempo.actual = d.current; estadoTiempo.dias = d.daily; estadoTiempo.hora = Date.now(); estadoTiempo.ciudad = ajustes.ciudad.nombre;
+    guardado.poner("cacheTiempo", estadoTiempo);
+    estadoTiempo.error = "";
+  } catch (e) { estadoTiempo.error = "No se ha podido actualizar el tiempo."; }
+  pintarTiempo(); pintarDatos();
+}
+function pintarTiempo() {
+  texto($("tCiudad"), estadoTiempo.ciudad || ajustes.ciudad.nombre);
+  if (estadoTiempo.actual) {
+    texto($("tTemp"), Math.round(estadoTiempo.actual.temperature_2m) + " °C");
+    texto($("tDesc"), descTiempo(estadoTiempo.actual.weather_code));
+    texto($("tViento"), "Viento " + Math.round(estadoTiempo.actual.wind_speed_10m) + " km/h");
+  }
+  const cont = $("tDias"); cont.innerHTML = "";
+  if (estadoTiempo.dias) {
+    const nombres = ["Hoy", "Mañana", "Pasado"];
+    estadoTiempo.dias.time.forEach((t, i) => {
+      const f = crear("div", "fila");
+      f.appendChild(crear("span", "", nombres[i] || t));
+      f.appendChild(crear("span", "tenue", descTiempo(estadoTiempo.dias.weather_code[i])));
+      f.appendChild(crear("span", "", `${Math.round(estadoTiempo.dias.temperature_2m_min[i])}° / ${Math.round(estadoTiempo.dias.temperature_2m_max[i])}°  ·  ${estadoTiempo.dias.precipitation_probability_max[i] ?? "–"} %`));
+      cont.appendChild(f);
+    });
+  }
+  texto($("tAct"), (estadoTiempo.error ? estadoTiempo.error + " " : "") + (estadoTiempo.hora ? "Actualizado a las " + horaCorta(new Date(estadoTiempo.hora)) : ""));
+}
+alAbrir.tiempo = pintarTiempo;
+$("tRefrescar").addEventListener("click", cargarTiempo);
+
+async function buscarCiudad() {
+  const nombre = $("sCiudad").value.trim(); const est = $("sCiudadEstado");
+  if (!nombre) { texto(est, "Escribe una ciudad."); return; }
+  texto(est, "Buscando…");
+  try {
+    const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(nombre)}&count=1&language=es&format=json`);
+    const d = await r.json();
+    const c = d.results && d.results[0];
+    if (!c) throw new Error("no la encuentro");
+    ajustes.ciudad = { nombre: c.name + (c.admin1 ? ", " + c.admin1 : ""), lat: c.latitude, lon: c.longitude };
+    guardado.poner("ciudad", ajustes.ciudad);
+    texto(est, "Ciudad guardada: " + ajustes.ciudad.nombre);
+    cargarTiempo();
+  } catch (e) { texto(est, "Error: " + e.message); }
+}
+function usarUbicacion() {
+  const est = $("sCiudadEstado");
+  if (!navigator.geolocation) { texto(est, "Este móvil no da la ubicación."); return; }
+  texto(est, "Pidiendo ubicación…");
+  navigator.geolocation.getCurrentPosition((p) => {
+    ajustes.ciudad = { nombre: "Mi ubicación", lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) };
+    guardado.poner("ciudad", ajustes.ciudad);
+    texto(est, "Ubicación guardada.");
+    cargarTiempo();
+  }, () => texto(est, "No me has dado permiso de ubicación."), { timeout: 15000 });
+}
+
+// =====================================================================
+// 6. BTC (CoinGecko, sin clave)
+// =====================================================================
+const estadoBtc = guardado.leer("cacheBtc", {});
+async function cargarBtc() {
+  try {
+    const [r1, r2] = await Promise.all([
+      fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin&sparkline=true&price_change_percentage=24h"),
+      fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur")
+    ]);
+    if (r1.status === 429 || r2.status === 429) throw new Error("límite de CoinGecko; lo intento más tarde");
+    if (!r1.ok) throw new Error(r1.status);
+    const m = (await r1.json())[0];
+    const e = r2.ok ? await r2.json() : {};
+    estadoBtc.usd = m.current_price;
+    estadoBtc.cambio = m.price_change_percentage_24h;
+    estadoBtc.alto = m.high_24h; estadoBtc.bajo = m.low_24h;
+    const s = (m.sparkline_in_7d && m.sparkline_in_7d.price) || [];
+    estadoBtc.serie = s.slice(-24);
+    if (e.bitcoin && e.bitcoin.eur) estadoBtc.eur = e.bitcoin.eur;
+    estadoBtc.hora = Date.now(); estadoBtc.error = "";
+    guardado.poner("cacheBtc", estadoBtc);
+  } catch (err) { estadoBtc.error = "No se ha podido actualizar (" + err.message + ")."; }
+  pintarBtc(); pintarDatos();
+}
+function pintarBtc() {
+  if (estadoBtc.usd) {
+    texto($("bUsd"), formatoNum(estadoBtc.usd, 0) + " $");
+    texto($("bEur"), estadoBtc.eur ? formatoNum(estadoBtc.eur, 0) + " €" : "");
+    const c = estadoBtc.cambio || 0;
+    const el = texto($("bCambio"), (c >= 0 ? "▲ +" : "▼ ") + formatoNum(c, 2) + " % en 24 h");
+    el.style.color = c >= 0 ? "#6fdc8c" : "#ff7a6b";
+    texto($("bRango"), estadoBtc.bajo ? `Mínimo ${formatoNum(estadoBtc.bajo, 0)} $ · máximo ${formatoNum(estadoBtc.alto, 0)} $` : "");
+  }
+  dibujarGrafica(estadoBtc.serie || []);
+  texto($("bAct"), (estadoBtc.error ? estadoBtc.error + " " : "") + (estadoBtc.hora ? "Actualizado a las " + horaCorta(new Date(estadoBtc.hora)) : ""));
+}
+function dibujarGrafica(serie) {
+  const cv = $("bGrafica"), ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (serie.length < 2) return;
+  const min = Math.min(...serie), max = Math.max(...serie), rango = max - min || 1;
+  ctx.lineWidth = 4; ctx.strokeStyle = serie[serie.length - 1] >= serie[0] ? "#6fdc8c" : "#ff7a6b";
+  ctx.beginPath();
+  serie.forEach((v, i) => {
+    const x = 6 + i * (cv.width - 12) / (serie.length - 1);
+    const y = cv.height - 10 - (v - min) / rango * (cv.height - 20);
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  });
+  ctx.stroke();
+}
+alAbrir.btc = pintarBtc;
+$("bRefrescar").addEventListener("click", cargarBtc);
+
+// =====================================================================
+// 7. GOOGLE: agenda y correo (solo lectura)
+// =====================================================================
+const ALCANCES = "https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/gmail.readonly";
+const gauth = { token: null, caduca: 0, cliente: null };
+const estadoAgenda = { eventos: null };
+const estadoCorreo = { mensajes: null };
+
+function cargarGis() {
+  return new Promise((ok, mal) => {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) return ok();
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => ok(); s.onerror = () => mal(new Error("No se puede cargar el acceso de Google. ¿Hay internet?"));
+    document.head.appendChild(s);
+  });
+}
+function tokenValido() { return gauth.token && Date.now() < gauth.caduca - 60000; }
+async function conectarGoogle() {
+  if (!ajustes.cliente) { avisarGoogle("Falta el ID de cliente de Google. Ponlo en Ajustes (la guía explica cómo crearlo)."); return false; }
+  try { await cargarGis(); } catch (e) { avisarGoogle(e.message); return false; }
+  return new Promise((ok) => {
+    gauth.cliente = window.google.accounts.oauth2.initTokenClient({
+      client_id: ajustes.cliente,
+      scope: ALCANCES,
+      callback: (r) => {
+        if (r.error) { avisarGoogle("Google no ha dado permiso: " + r.error); ok(false); return; }
+        gauth.token = r.access_token;
+        gauth.caduca = Date.now() + (Number(r.expires_in) || 3600) * 1000;
+        avisarGoogle("");
+        ok(true);
+      },
+      error_callback: (e) => { avisarGoogle("Se cerró la ventana de Google" + (e && e.type ? " (" + e.type + ")" : "") + "."); ok(false); }
+    });
+    gauth.cliente.requestAccessToken();
+  });
+}
+function avisarGoogle(t) { texto($("aEstado"), t); texto($("cEstado"), t); texto($("sGoogleEstado"), t); }
+async function llamarGoogle(url) {
+  if (!tokenValido()) { gauth.token = null; throw new Error("La conexión con Google ha caducado. Pulsa «Conectar Google»."); }
+  const r = await fetch(url, { headers: { Authorization: "Bearer " + gauth.token } });
+  if (r.status === 401) { gauth.token = null; throw new Error("La conexión con Google ha caducado. Pulsa «Conectar Google»."); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((d.error && d.error.message) || ("error " + r.status));
+  return d;
+}
+
+async function cargarAgenda() {
+  const lista = $("aLista");
+  try {
+    const ini = new Date(); ini.setHours(0, 0, 0, 0);
+    const fin = new Date(ini); fin.setDate(fin.getDate() + 2);
+    const d = await llamarGoogle("https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=30&timeMin="
+      + encodeURIComponent(ini.toISOString()) + "&timeMax=" + encodeURIComponent(fin.toISOString()));
+    const manana = new Date(ini); manana.setDate(manana.getDate() + 1);
+    estadoAgenda.eventos = (d.items || []).map(ev => {
+      const todoDia = !!(ev.start && ev.start.date && !ev.start.dateTime);
+      const inicio = todoDia ? new Date(ev.start.date + "T00:00:00") : new Date(ev.start.dateTime);
+      return { titulo: ev.summary || "(sin título)", hora: todoDia ? "todo el día" : horaCorta(inicio), dia: inicio < manana ? "hoy" : "mañana", lugar: ev.location || "" };
+    });
+    texto($("aEstado"), "Actualizado a las " + horaCorta(new Date()));
+  } catch (e) { texto($("aEstado"), e.message); }
+  lista.innerHTML = "";
+  for (const dia of ["hoy", "mañana"]) {
+    const t = crear("div", "tarjeta");
+    t.appendChild(crear("strong", "", dia === "hoy" ? "Hoy" : "Mañana"));
+    const evs = (estadoAgenda.eventos || []).filter(e => e.dia === dia);
+    if (!evs.length) t.appendChild(crear("div", "tenue", estadoAgenda.eventos ? "Nada apuntado." : "—"));
+    for (const e of evs) {
+      const f = crear("div", "fila");
+      f.appendChild(crear("span", "tenue", e.hora));
+      const der = crear("span", "", e.titulo + (e.lugar ? " · " + e.lugar : ""));
+      der.style.textAlign = "right"; f.appendChild(der);
+      t.appendChild(f);
+    }
+    lista.appendChild(t);
+  }
+}
+function decodificar(html) { const t = document.createElement("textarea"); t.innerHTML = html; return t.value; }
+async function cargarCorreo() {
+  const lista = $("cLista");
+  try {
+    const d = await llamarGoogle("https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=10&q=" + encodeURIComponent("is:unread in:inbox"));
+    const ids = (d.messages || []).map(m => m.id);
+    const detalles = await Promise.all(ids.map(id => llamarGoogle(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`)));
+    estadoCorreo.mensajes = detalles.map(m => {
+      const cab = {}; ((m.payload && m.payload.headers) || []).forEach(h => cab[h.name.toLowerCase()] = h.value);
+      const de = (cab.from || "").replace(/<.*>/, "").replace(/"/g, "").trim() || cab.from || "(desconocido)";
+      return { de, asunto: cab.subject || "(sin asunto)", vista: decodificar(m.snippet || "").slice(0, 140) };
+    });
+    texto($("cEstado"), estadoCorreo.mensajes.length + " sin leer · actualizado a las " + horaCorta(new Date()));
+  } catch (e) { texto($("cEstado"), e.message); }
+  lista.innerHTML = "";
+  for (const m of estadoCorreo.mensajes || []) {
+    const t = crear("div", "tarjeta correo");
+    t.appendChild(crear("div", "de", m.de));
+    t.appendChild(crear("div", "asunto", m.asunto));
+    t.appendChild(crear("div", "vista", m.vista));
+    lista.appendChild(t);
+  }
+  if (estadoCorreo.mensajes && !estadoCorreo.mensajes.length) lista.appendChild(crear("div", "tarjeta tenue", "No tienes correos sin leer en la bandeja de entrada."));
+}
+async function asegurarGoogle() { return tokenValido() || await conectarGoogle(); }
+alAbrir.agenda = () => { if (tokenValido()) cargarAgenda(); else texto($("aEstado"), "Pulsa «Conectar Google» para ver tu agenda."); };
+alAbrir.correo = () => { if (tokenValido()) cargarCorreo(); else texto($("cEstado"), "Pulsa «Conectar Google» para ver el correo."); };
+$("aConectar").addEventListener("click", async () => { if (await asegurarGoogle()) cargarAgenda(); });
+$("cConectar").addEventListener("click", async () => { if (await asegurarGoogle()) cargarCorreo(); });
+$("aRefrescar").addEventListener("click", () => tokenValido() ? cargarAgenda() : texto($("aEstado"), "Pulsa «Conectar Google»."));
+$("cRefrescar").addEventListener("click", () => tokenValido() ? cargarCorreo() : texto($("cEstado"), "Pulsa «Conectar Google»."));
+$("cResumir").addEventListener("click", () => {
+  if (!estadoCorreo.mensajes) { texto($("cEstado"), "Primero conecta Google y carga el correo."); return; }
+  enviar("Resúmeme mis correos sin leer.");
+});
+$("sDesconectar").addEventListener("click", () => {
+  if (gauth.token && window.google && window.google.accounts) window.google.accounts.oauth2.revoke(gauth.token, () => {});
+  gauth.token = null; estadoAgenda.eventos = null; estadoCorreo.mensajes = null;
+  $("aLista").innerHTML = ""; $("cLista").innerHTML = "";
+  avisarGoogle("Google desconectado.");
+});
+
+// =====================================================================
+// 8. AJUSTES
+// =====================================================================
+function cargarAjustesEnPantalla() {
+  $("sClave").value = ajustes.clave;
+  rellenarModelos([]);
+  $("sCiudad").value = ajustes.ciudad.nombre === "Mi ubicación" ? "" : ajustes.ciudad.nombre;
+  $("sCliente").value = ajustes.cliente;
+  $("sVoz").checked = ajustes.voz; $("sPantalla").checked = ajustes.pantalla; $("sDatos").checked = ajustes.datos;
+}
+alAbrir.ajustes = cargarAjustesEnPantalla;
+$("sClave").addEventListener("change", () => { ajustes.clave = $("sClave").value.trim(); guardado.poner("clave", ajustes.clave); texto($("sGeminiEstado"), ajustes.clave ? "Clave guardada en este móvil." : "Clave borrada."); });
+$("sModelo").addEventListener("change", () => { ajustes.modelo = $("sModelo").value; guardado.poner("modelo", ajustes.modelo); });
+$("sBuscarModelos").addEventListener("click", () => { ajustes.clave = $("sClave").value.trim(); guardado.poner("clave", ajustes.clave); buscarModelos(); });
+$("sProbar").addEventListener("click", async () => {
+  ajustes.clave = $("sClave").value.trim(); guardado.poner("clave", ajustes.clave);
+  texto($("sGeminiEstado"), "Probando…");
+  try { const r = await preguntarGemini("Saluda en una frase corta.", contexto(false, false)); texto($("sGeminiEstado"), "Funciona: " + r.texto); mostrarCara(r.cara, 4000); }
+  catch (e) { texto($("sGeminiEstado"), e.message); }
+});
+$("sBuscarCiudad").addEventListener("click", buscarCiudad);
+$("sUbicacion").addEventListener("click", usarUbicacion);
+$("sCliente").addEventListener("change", () => { ajustes.cliente = $("sCliente").value.trim(); guardado.poner("cliente", ajustes.cliente); gauth.cliente = null; texto($("sGoogleEstado"), "ID de cliente guardado."); });
+$("sVoz").addEventListener("change", () => { ajustes.voz = $("sVoz").checked; guardado.poner("voz", ajustes.voz); if (!ajustes.voz && window.speechSynthesis) speechSynthesis.cancel(); });
+$("sPantalla").addEventListener("change", () => { ajustes.pantalla = $("sPantalla").checked; guardado.poner("pantalla", ajustes.pantalla); mantenerPantalla(); });
+$("sDatos").addEventListener("change", () => { ajustes.datos = $("sDatos").checked; guardado.poner("datos", ajustes.datos); pintarDatos(); });
+$("sProbarCaras").addEventListener("click", () => {
+  cerrarPaneles();
+  LISTA_CARAS.forEach((c, i) => setTimeout(() => { mostrarCara(c, 1800); texto($("datos"), c); }, i * 1800));
+  setTimeout(() => { soltarCara(); pintarDatos(); }, LISTA_CARAS.length * 1800);
+});
+
+// Pantalla siempre encendida (necesita https)
+let cerrojo = null;
+async function mantenerPantalla() {
+  try {
+    if (ajustes.pantalla && "wakeLock" in navigator && document.visibilityState === "visible") { if (!cerrojo) { cerrojo = await navigator.wakeLock.request("screen"); cerrojo.addEventListener("release", () => cerrojo = null); } }
+    else if (cerrojo) { await cerrojo.release(); cerrojo = null; }
+  } catch (e) { cerrojo = null; }
+}
+document.addEventListener("visibilitychange", () => {
+  mantenerPantalla();
+  if (document.visibilityState === "visible") {
+    if (!estadoTiempo.hora || Date.now() - estadoTiempo.hora > 30 * 60000) cargarTiempo();
+    if (!estadoBtc.hora || Date.now() - estadoBtc.hora > 3 * 60000) cargarBtc();
+  }
+});
+
+// =====================================================================
+// 9. ARRANQUE
+// =====================================================================
+pintarTiempo(); pintarBtc(); pintarDatos();
+cargarTiempo(); cargarBtc();
+setInterval(() => { if (document.visibilityState === "visible") cargarTiempo(); }, 30 * 60000);
+setInterval(() => { if (document.visibilityState === "visible") cargarBtc(); }, 3 * 60000);
+mantenerPantalla();
+anotar("sistema", "Toca el micrófono y háblame. Para la agenda y el correo, di por ejemplo «¿qué tengo hoy?» o «¿tengo correos?».");
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
