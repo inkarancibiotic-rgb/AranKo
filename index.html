@@ -23,6 +23,11 @@
   #mirada { transition: transform .6s ease; }
   .ojo { transform-box: fill-box; transform-origin: center; transition: transform .09s ease-in; }
   .parpadeo .ojo { transform: scaleY(0.08); }
+  #subtitulo { width:100%; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
+    text-align:center; overflow:hidden; font-size:9px; line-height:1.25; color:#cfe3ee; transition:opacity .6s ease; }
+  #subtitulo .yo { color:#5f8fa6; font-size:.85em; margin-bottom:2px; }
+  #subtitulo .sistema { color:#ffb366; font-size:.85em; }
+  #subtitulo.oculto { opacity:0; }
   #datos { position:fixed; left:0; right:0; bottom: calc(14px + env(safe-area-inset-bottom));
     text-align:center; font-size:14px; color:#3f6070; pointer-events:none; letter-spacing:.5px; }
 
@@ -85,13 +90,16 @@
       <g id="ladoI"><path class="ceja" id="cejaI"/><path class="ojo" id="ojoI"/></g>
       <g transform="translate(240,0) scale(-1,1)"><g id="ladoD"><path class="ceja" id="cejaD"/><path class="ojo" id="ojoD"/></g></g>
     </g>
+    <foreignObject x="12" y="180" width="216" height="74" id="zonaTexto">
+      <div xmlns="http://www.w3.org/1999/xhtml" id="subtitulo"></div>
+    </foreignObject>
     <g id="reloj" fill="#5f8fa6"></g>
   </svg>
 </div>
 <div id="datos"></div>
 
 <nav id="barra" aria-label="Menú">
-  <button data-abre="hablar" class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Hablar</button>
+  <button id="barHablar" class="mic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Hablar</button>
   <button data-abre="tiempo"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.5"/><path d="M9 2v1.5M2 9h1.5M4 4l1 1M14 4l-1 1M8 20h9a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 8 20z"/></svg>Tiempo</button>
   <button data-abre="btc"><svg viewBox="0 0 24 24"><path d="M8 5h6a3 3 0 0 1 0 6H8zM8 11h7a3.5 3.5 0 0 1 0 7H8zM8 5v13M10 3v2M13 3v2M10 18v2M13 18v2"/></svg>BTC</button>
   <button data-abre="agenda"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
@@ -160,7 +168,9 @@
     <div class="tarjeta">
       <strong>Gemini</strong>
       <label for="sClave">Clave de Gemini (se guarda solo en este móvil)</label>
-      <input id="sClave" type="password" autocomplete="off" placeholder="AIza…">
+      <input id="sClave" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza…">
+      <div class="fila"><span>Mostrar la clave</span><input type="checkbox" id="sVerClave" style="width:auto"></div>
+      <div id="sClaveInfo" class="tenue"></div>
       <label for="sModelo">Modelo</label>
       <select id="sModelo"></select>
       <div class="botones"><button class="boton" id="sBuscarModelos">Buscar modelos con mi clave</button><button class="boton" id="sProbar">Probar Gemini</button></div>
@@ -416,7 +426,7 @@ function escuchar() {
   if (escuchando) { try { reco.stop(); } catch (e) {} return; }
   reco = new Reconocedor();
   reco.lang = "es-ES"; reco.interimResults = false; reco.maxAlternatives = 1;
-  reco.onstart = () => { escuchando = true; $("btnMic").classList.add("escuchando"); mostrarCara("sorprendido", 1500); };
+  reco.onstart = () => { escuchando = true; $("btnMic").classList.add("escuchando"); mostrarCara("sorprendido", 1500); subtitular("sistema", "Te escucho…"); };
   reco.onend = () => { escuchando = false; $("btnMic").classList.remove("escuchando"); };
   reco.onerror = (e) => {
     escuchando = false; $("btnMic").classList.remove("escuchando");
@@ -427,9 +437,29 @@ function escuchar() {
   try { reco.start(); } catch (e) {}
 }
 $("btnMic").addEventListener("click", escuchar);
+$("barHablar").addEventListener("click", (e) => { e.stopPropagation(); $("barra").classList.remove("visible"); escuchar(); });
+$("zonaTexto").addEventListener("click", (e) => { e.stopPropagation(); abrirPanel("hablar"); });
 $("escribir").addEventListener("submit", (e) => { e.preventDefault(); const t = $("texto").value.trim(); if (t) { $("texto").value = ""; enviar(t); } });
 
-function anotar(quien, t) {
+// Texto de la conversación bajo los ojos
+let ultimoYo = "", tempSub = null;
+function subtitular(quien, t) {
+  const caja = $("subtitulo");
+  if (quien === "yo") { ultimoYo = t; caja.innerHTML = ""; caja.appendChild(crear("div", "yo", "Tú: " + t)); caja.appendChild(crear("div", "", "…")); }
+  else {
+    caja.innerHTML = "";
+    if (ultimoYo && quien === "aranko") caja.appendChild(crear("div", "yo", "Tú: " + ultimoYo));
+    caja.appendChild(crear("div", quien === "sistema" ? "sistema" : "", t));
+  }
+  caja.classList.remove("oculto");
+  // si no cabe, se reduce la letra hasta que quepa
+  let tam = 9; caja.style.fontSize = tam + "px";
+  while (caja.scrollHeight > caja.clientHeight + 1 && tam > 5) { tam -= 0.5; caja.style.fontSize = tam + "px"; }
+  clearTimeout(tempSub);
+  tempSub = setTimeout(() => caja.classList.add("oculto"), 25000);
+}
+function anotar(quien, t, soloPanel) {
+  if (!soloPanel) subtitular(quien, t);
   const m = crear("div", "msg " + quien, t);
   $("charla").appendChild(m);
   m.scrollIntoView({ block: "end" });
@@ -467,7 +497,6 @@ Elige la cara que mejor acompaña tu respuesta: ${LISTA_CARAS.join(", ")}.`;
 let pensandoAhora = false;
 async function enviar(t) {
   ultimaActividad = Date.now();
-  if (!$("p-hablar").classList.contains("abierto")) abrirPanel("hablar");
   anotar("yo", t);
   // Respuestas locales que no necesitan Gemini
   if (/^(qu[eé] hora es|dime la hora)\??$/i.test(t)) { const r = "Son las " + horaCorta(new Date()) + "."; anotar("aranko", r); decir(r); mostrarCara("contento", 4000); return; }
@@ -811,18 +840,34 @@ $("sDesconectar").addEventListener("click", () => {
 // 8. AJUSTES
 // =====================================================================
 function cargarAjustesEnPantalla() {
-  $("sClave").value = ajustes.clave;
+  $("sClave").value = ajustes.clave; infoClave();
   rellenarModelos([]);
   $("sCiudad").value = ajustes.ciudad.nombre === "Mi ubicación" ? "" : ajustes.ciudad.nombre;
   $("sCliente").value = ajustes.cliente;
   $("sVoz").checked = ajustes.voz; $("sPantalla").checked = ajustes.pantalla; $("sDatos").checked = ajustes.datos;
 }
 alAbrir.ajustes = cargarAjustesEnPantalla;
-$("sClave").addEventListener("change", () => { ajustes.clave = $("sClave").value.trim(); guardado.poner("clave", ajustes.clave); texto($("sGeminiEstado"), ajustes.clave ? "Clave guardada en este móvil." : "Clave borrada."); });
+// La clave de Gemini solo lleva letras, números, guion y guion bajo: se quita todo lo demás (espacios, saltos de línea, comillas)
+function guardarClave() {
+  const bruta = $("sClave").value;
+  const limpia = bruta.replace(/[^A-Za-z0-9_\-]/g, "");
+  if (limpia !== bruta) $("sClave").value = limpia;
+  ajustes.clave = limpia; guardado.poner("clave", limpia);
+  infoClave();
+  return limpia;
+}
+function infoClave() {
+  const k = ajustes.clave;
+  texto($("sClaveInfo"), k ? `Tiene ${k.length} caracteres (una clave normal tiene 39 y empieza por AIza). Empieza por «${k.slice(0, 4)}» y acaba en «${k.slice(-4)}».` : "");
+}
+$("sClave").addEventListener("input", infoClaveEnVivo);
+function infoClaveEnVivo() { const k = $("sClave").value.replace(/[^A-Za-z0-9_\-]/g, ""); texto($("sClaveInfo"), k ? `Llevas ${k.length} caracteres (normal: 39, empieza por AIza).` : ""); }
+$("sClave").addEventListener("change", () => { const k = guardarClave(); texto($("sGeminiEstado"), k ? "Clave guardada en este móvil." : "Clave borrada."); });
+$("sVerClave").addEventListener("change", () => { $("sClave").type = $("sVerClave").checked ? "text" : "password"; });
 $("sModelo").addEventListener("change", () => { ajustes.modelo = $("sModelo").value; guardado.poner("modelo", ajustes.modelo); });
-$("sBuscarModelos").addEventListener("click", () => { ajustes.clave = $("sClave").value.trim(); guardado.poner("clave", ajustes.clave); buscarModelos(); });
+$("sBuscarModelos").addEventListener("click", () => { guardarClave(); buscarModelos(); });
 $("sProbar").addEventListener("click", async () => {
-  ajustes.clave = $("sClave").value.trim(); guardado.poner("clave", ajustes.clave);
+  guardarClave();
   texto($("sGeminiEstado"), "Probando…");
   try { const r = await preguntarGemini("Saluda en una frase corta.", contexto(false, false)); texto($("sGeminiEstado"), "Funciona: " + r.texto); mostrarCara(r.cara, 4000); }
   catch (e) { texto($("sGeminiEstado"), e.message); }
@@ -863,7 +908,7 @@ cargarTiempo(); cargarBtc();
 setInterval(() => { if (document.visibilityState === "visible") cargarTiempo(); }, 30 * 60000);
 setInterval(() => { if (document.visibilityState === "visible") cargarBtc(); }, 3 * 60000);
 mantenerPantalla();
-anotar("sistema", "Toca el micrófono y háblame. Para la agenda y el correo, di por ejemplo «¿qué tengo hoy?» o «¿tengo correos?».");
+anotar("sistema", "Toca la cara y luego «Hablar», y háblame. Para la agenda y el correo, di por ejemplo «¿qué tengo hoy?» o «¿tengo correos?».", true);
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }

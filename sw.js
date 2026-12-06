@@ -1,7 +1,7 @@
 // AranKo · service worker
 // Guarda solo los archivos de la propia app para que abra sin internet.
 // Nunca guarda respuestas de Gemini, Google, el tiempo ni BTC.
-const VERSION = "aranko-v1";
+const VERSION = "aranko-v2";
 const ARCHIVOS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
