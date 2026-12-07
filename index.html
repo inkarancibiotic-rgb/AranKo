@@ -23,6 +23,26 @@
   #mirada { transition: transform .6s ease; }
   .ojo { transform-box: fill-box; transform-origin: center; transition: transform .09s ease-in; }
   .parpadeo .ojo { transform: scaleY(0.08); }
+  /* Modo robot: ojos de cámara con anillo de luces y barra de barrido */
+  #robot, #robotPuntos { display:none; }
+  #cara.robot #robot, #cara.robot #robotPuntos { display:inline; }
+  #cara.robot #mirada { display:none; }
+  #robot, #robotPuntos { transition: transform .6s ease; }
+  #robot .fb, #robot .ojoR { transform-box: fill-box; transform-origin: center; }
+  #robot .ojoR { transition: transform .09s ease-in; }
+  #robot.parpadeo .ojoR { transform: scaleY(0.08); }
+  @keyframes rBarre { 0%,100% { opacity:.12 } 12% { opacity:1 } 35% { opacity:.12 } }
+  @keyframes rLate { 0%,100% { opacity:.25 } 50% { opacity:1 } }
+  @keyframes rDestello { 0%,49% { opacity:1 } 50%,100% { opacity:.08 } }
+  @keyframes rEnciende { from { opacity:0 } to { opacity:1 } }
+  @keyframes rMira { 0%,100% { transform:translateX(-9px) } 50% { transform:translateX(9px) } }
+  @keyframes rMiraArriba { 0%,100% { transform:translate(-7px,-11px) } 50% { transform:translate(7px,-11px) } }
+  @keyframes rRebota { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-8px) } }
+  @keyframes rApaga { 0%,100% { opacity:.5 } 50% { opacity:.15 } }
+  @keyframes rRespira { 0%,100% { opacity:.12 } 50% { opacity:.8 } }
+  @keyframes rSalto { 0% { transform:scale(1.6) } 100% { transform:scale(1) } }
+  @keyframes rLatido { 0%,100% { transform:scale(1) } 15% { transform:scale(1.25) } 30% { transform:scale(1) } 45% { transform:scale(1.15) } }
+  @keyframes rTiembla { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-2px) } 75% { transform:translateX(2px) } }
   #subtitulo { width:100%; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;
     text-align:center; overflow:hidden; font-size:9px; line-height:1.25; color:#cfe3ee; transition:opacity .6s ease; }
   #subtitulo .yo { color:#5f8fa6; font-size:.85em; margin-bottom:2px; }
@@ -35,6 +55,8 @@
     display:flex; flex-direction:column; align-items:center; gap:5px; color:#4f7385; font-size:14px; pointer-events:none; letter-spacing:.3px; }
   #dLinea { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; justify-content:center; }
   .hora4 { display:flex; flex-direction:column; align-items:center; font-size:10px; line-height:1; gap:2px; }
+  #tHoras .hora4 svg { width:30px; height:30px; }
+  #tHoras .fila { justify-content:space-around; }
   .hora4 svg, .icoT { width:18px; height:18px; stroke:#6f9bb0; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   #dBat { display:flex; align-items:center; gap:6px; font-size:12px; }
   .bat { width:64px; height:9px; border:1px solid #3f6070; border-radius:3px; padding:1px; position:relative; }
@@ -109,6 +131,8 @@
       <g id="ladoI"><path class="ceja" id="cejaI"/><path class="ojo" id="ojoI"/></g>
       <g transform="translate(240,0) scale(-1,1)"><g id="ladoD"><path class="ceja" id="cejaD"/><path class="ojo" id="ojoD"/></g></g>
     </g>
+    <g id="robot"></g>
+    <g id="robotPuntos"></g>
     <foreignObject x="12" y="180" width="216" height="74">
       <div xmlns="http://www.w3.org/1999/xhtml" id="subtitulo"></div>
     </foreignObject>
@@ -245,7 +269,9 @@
     </div>
     <div class="tarjeta">
       <strong>Voz y sonidos</strong>
-      <label for="sTrato">Cómo te llama AranKo</label>
+      <label for="sNombreUsu">Cómo te llama AranKo en el modo normal</label>
+      <input id="sNombreUsu" placeholder="Iñaki">
+      <label for="sTrato">Cómo te llama en el modo galáctico y en el modo robot</label>
       <input id="sTrato" placeholder="amo Luke">
       <div class="fila"><span>AranKo habla en voz alta</span><input type="checkbox" id="sVoz"></div>
       <div class="fila"><span>Ruiditos de robot</span><input type="checkbox" id="sRuidos"></div>
@@ -255,6 +281,30 @@
       <div class="fila"><span>Escuchar mi nombre «AranKo» (experimental, gasta batería)</span><input type="checkbox" id="sNombre"></div>
       <div class="botones"><button class="boton" id="sProbarRuidos">Probar ruiditos</button><button class="boton" id="sProbarVoces">Probar voces</button></div>
       <div id="sVozEstado" class="tenue"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Modo robot</strong>
+      <div class="fila"><span>Cara de robot siempre (también por voz: «modo robot» / «modo normal»)</span><input type="checkbox" id="sRobot"></div>
+      <div class="fila"><span>Cara de robot al entrar en el modo galáctico (dos toques)</span><input type="checkbox" id="sRobotGal"></div>
+      <div class="botones"><button class="boton" id="sProbarRobot">Ver los estados del robot</button></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Campanadas (ruiditos horarios)</strong>
+      <div class="fila"><span>Sonar en las horas en punto</span><input type="checkbox" id="sCamp"></div>
+      <div class="fila"><span>Contar las horas con bips (de 1 a 12)</span><input type="checkbox" id="sCampContar"></div>
+      <div class="fila"><span>Y cuarto (1 bip)</span><input type="checkbox" id="sCampCuartos"></div>
+      <div class="fila"><span>Y media (2 bips)</span><input type="checkbox" id="sCampMedias"></div>
+      <div class="fila"><span>Menos cuarto (3 bips)</span><input type="checkbox" id="sCampMenos"></div>
+      <div class="fila"><span>Decir la hora en voz alta</span><input type="checkbox" id="sCampDecir"></div>
+      <div class="fila"><span>Sonido</span>
+        <select id="sCampSonido" style="width:auto"><option value="ordenador">Ordenador de nave</option><option value="droide">Droide parlanchín</option><option value="escaner">Escáner</option><option value="carillon">Carillón metálico</option></select></div>
+      <label for="sCampVol">Volumen de las campanadas</label>
+      <input id="sCampVol" type="range" min="0.05" max="1" step="0.05">
+      <div class="fila"><span>Respetar las horas sin sonido</span><input type="checkbox" id="sCampRespetar"></div>
+      <div class="fila"><span>Sin sonido de</span><span style="display:flex;gap:6px;align-items:center"><input id="sSil1i" type="time" style="width:auto"> a <input id="sSil1f" type="time" style="width:auto"></span></div>
+      <div class="fila"><span>Y de</span><span style="display:flex;gap:6px;align-items:center"><input id="sSil2i" type="time" style="width:auto"> a <input id="sSil2f" type="time" style="width:auto"></span></div>
+      <div class="botones"><button class="boton" id="sProbarCamp">Probar campanada</button></div>
+      <div id="sCampEstado" class="tenue">Solo suenan con AranKo abierto en pantalla. «Cállate» y el modo silencio también las callan.</div>
     </div>
     <div class="tarjeta">
       <strong>Tiempo</strong>
@@ -283,17 +333,17 @@
     </div>
     <div class="tarjeta tenue">
       <strong style="color:var(--texto)">Cómo se usa</strong><br>
-      Un toque en la cara: hablar. Dos toques: modo robot galáctico. Deslizar hacia arriba: este menú.
-      Mientras habla o escucha, un toque lo para. Por voz: «cállate», «ya puedes hablar», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
+      Un toque en la cara: hablar. Dos toques: modo galáctico (con cara de robot). Deslizar hacia arriba: este menú.
+      Mientras habla o escucha, un toque lo para. Por voz: «modo robot», «modo normal», «cállate», «ya puedes hablar», «qué hora es», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
     </div>
-    <p class="tenue">AranKo v4 (fase 1, sin carrito).</p>
+    <p class="tenue">AranKo v5 (fase 1, sin carrito).</p>
   </div>
 </section>
 
 <script>
 "use strict";
 /* =====================================================================
-   AranKo PWA · v4 (fase 1, móvil quieto)
+   AranKo PWA · v5 (fase 1, móvil quieto)
    Nada de claves dentro del código: la clave de Gemini y el ID de
    cliente de Google se escriben en Ajustes y se guardan en este móvil.
    ===================================================================== */
@@ -305,7 +355,7 @@ const guardado = {
 };
 const ajustes = {
   clave: guardado.leer("clave", ""),
-  modelo: guardado.leer("modelo", "gemini-3.5-flash"),
+  modelo: guardado.leer("modelo", "gemini-3.5-flash-lite"),
   ciudad: guardado.leer("ciudad", { nombre: "Madrid", lat: 40.4168, lon: -3.7038 }),
   cliente: guardado.leer("cliente", ""),
   voz: guardado.leer("voz", true),
@@ -316,16 +366,43 @@ const ajustes = {
   camara: guardado.leer("camara", "user"),
   pantalla: guardado.leer("pantalla", true),
   datos: guardado.leer("datos", true),
-  trato: guardado.leer("trato", "amo Luke"),
-  volumen: guardado.leer("volumen", 0.8)
+  trato: guardado.leer("trato", "amo Luke"),     // cómo te llama en modo galáctico / robot
+  nombre: guardado.leer("nombre", "Iñaki"),       // cómo te llama en el modo normal
+  volumen: guardado.leer("volumen", 0.8),
+  // Modo robot
+  modoRobot: guardado.leer("modoRobot", false),          // cara de robot siempre (hasta decir «modo normal»)
+  robotGalactico: guardado.leer("robotGalactico", true), // cara de robot al entrar en el modo galáctico (dos toques)
+  // Campanadas (ruiditos horarios)
+  campanadas: guardado.leer("campanadas", true),
+  campCuartos: guardado.leer("campCuartos", false),
+  campMedias: guardado.leer("campMedias", false),
+  campMenosCuarto: guardado.leer("campMenosCuarto", false),
+  campContar: guardado.leer("campContar", true),
+  campDecir: guardado.leer("campDecir", false),
+  campVolumen: guardado.leer("campVolumen", 0.5),
+  campSonido: guardado.leer("campSonido", "ordenador"),
+  campRespetar: guardado.leer("campRespetar", true),
+  campSilencios: guardado.leer("campSilencios", [{ ini: "15:00", fin: "17:00" }, { ini: "23:00", fin: "09:00" }])
 };
+// v5: el modelo por defecto pasa a ser Flash-Lite (una sola vez; luego respeta lo que elijas en Ajustes)
+if (!guardado.leer("migradoV5", false)) {
+  if (ajustes.modelo === "gemini-3.5-flash") { ajustes.modelo = "gemini-3.5-flash-lite"; guardado.poner("modelo", ajustes.modelo); }
+  // Antes había un solo campo: si ahí ponía tu nombre, pasa a «nombre» y el modo robot vuelve a «amo Luke»
+  if (guardado.leer("nombre", null) === null && !/^(amo|master)\b/i.test(ajustes.trato)) { fijar("nombre", ajustes.trato); fijar("trato", "amo Luke"); }
+  guardado.poner("migradoV5", true);
+}
 function fijar(k, v) { ajustes[k] = v; guardado.poner(k, v); }
 const $ = (id) => document.getElementById(id);
 function texto(el, t) { el.textContent = t; return el; }
 function crear(tag, clase, t) { const e = document.createElement(tag); if (clase) e.className = clase; if (t !== undefined) e.textContent = t; return e; }
 const sinTildes = (t) => String(t).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 const esperar = (ms) => new Promise(r => setTimeout(r, ms));
-function tratoActual() { return ajustes.idioma === "en" ? ajustes.trato.replace(/^amo\b/i, "Master") : ajustes.trato; }
+// En modo galáctico o con cara de robot te llama «amo Luke»; en el modo normal, por tu nombre
+function tratoActual() {
+  const robotico = modo === "friki" || ajustes.modoRobot;
+  const t = robotico ? ajustes.trato : ajustes.nombre;
+  return ajustes.idioma === "en" ? t.replace(/^amo\b/i, "Master") : t;
+}
 
 // =====================================================================
 // 1. CARAS
@@ -360,20 +437,121 @@ function ponerCara(nombre) {
   $("cejaI").setAttribute("d", c.ceja); $("ojoI").setAttribute("d", c.ojo);
   $("cejaD").setAttribute("d", c.cejaD || c.ceja); $("ojoD").setAttribute("d", c.ojoD || c.ojo);
   $("reloj").setAttribute("fill", caraActual === "dormido" || caraActual === "sueno" ? "#3c6274" : "#5f8fa6");
+  if (typeof pintarRobot === "function") pintarRobot();
 }
 function parpadear() {
   if (caraActual === "dormido") return;
-  const g = $("mirada"); g.classList.add("parpadeo"); setTimeout(() => g.classList.remove("parpadeo"), 140);
+  const g = $("cara").classList.contains("robot") ? $("robot") : $("mirada");
+  g.classList.add("parpadeo"); setTimeout(() => g.classList.remove("parpadeo"), 140);
 }
 (function cicloParpadeo() {
   setTimeout(() => { parpadear(); if (Math.random() < 0.2) setTimeout(parpadear, 260); cicloParpadeo(); }, 2500 + Math.random() * 4000);
 })();
 // La mirada se mueve un poco: además evita que la pantalla OLED se marque con una imagen fija
 setInterval(() => {
-  if (caraActual === "dormido" || caraActual === "sueno") { $("mirada").style.transform = ""; return; }
-  const dx = Math.round((Math.random() - 0.5) * 14), dy = Math.round((Math.random() - 0.5) * 8);
-  $("mirada").style.transform = Math.random() < 0.35 ? "" : `translate(${dx}px, ${dy}px)`;
+  const quieto = caraActual === "dormido" || caraActual === "sueno";
+  const amp = quieto ? 0.4 : 1;   // dormido se mueve poco, pero se mueve (evita que la pantalla OLED se marque)
+  const dx = Math.round((Math.random() - 0.5) * 14 * amp), dy = Math.round((Math.random() - 0.5) * 8 * amp);
+  const t = !quieto && Math.random() < 0.35 ? "" : `translate(${dx}px, ${dy}px)`;
+  $("mirada").style.transform = t; $("robot").style.transform = t; $("robotPuntos").style.transform = t;
 }, 3500);
+
+// ---------- Modo robot (diseño B: dos ojos de cámara y barra de barrido) ----------
+// Cada estado: color, animación de las marcas del anillo (t) y su retraso entre marcas (d),
+// animación de la pupila (p), tamaño de la pupila (ps), animación de la barra (b) y su retraso (bd).
+// tapa: párpado (0 nada, 0.5 medio cerrado, 1 cerrado); ceja: «enfado» (cejas en V) o «pena».
+const ROBOT = {
+  arranque:    { color:"#FF5A4F", t:"rEnciende .2s both", d:.1, p:"rEnciende .8s 2.5s both", ps:1, b:"rEnciende .3s both", bd:.15 },
+  normal:      { color:"#FF5A4F", t:"rBarre 2.2s infinite", d:.09, p:"rMira 3.2s ease-in-out infinite", ps:1, b:"rBarre 1.6s infinite", bd:.1 },
+  escuchando:  { color:"#7FD8FF", t:"rLate 1.2s ease-in-out infinite", d:0, p:"none", ps:1.4, b:"rLate 1.2s ease-in-out infinite", bd:.08, centro:true },
+  pensando:    { color:"#FFB547", t:"rBarre 1.2s infinite", d:.05, p:"rMiraArriba 1.6s ease-in-out infinite", ps:.9, b:"rBarre .7s infinite", bd:.05 },
+  contento:    { color:"#7FE08A", t:"rLate 1.6s ease-in-out infinite", d:.04, p:"rRebota .8s ease-in-out infinite", ps:1.3, b:"rBarre 1.2s infinite", bd:.07 },
+  alerta:      { color:"#FF9A1F", t:"rDestello .5s steps(1) infinite", d:0, p:"none", ps:.6, b:"rDestello .5s steps(1) infinite", bd:0 },
+  triste:      { color:"#6FA8FF", t:"rApaga 3s ease-in-out infinite", d:.2, p:"none", baja:10, ps:1, b:"", ceja:"pena" },
+  enfadado:    { color:"#FF2A1A", t:"rDestello .35s steps(1) infinite", d:.03, p:"rTiembla .25s linear infinite", ps:.7, b:"rBarre .5s infinite", bd:.03, ceja:"enfado" },
+  sorprendido: { color:"#E6F1FB", t:"rEnciende .15s both", d:.02, p:"rSalto .4s ease-out both", ps:.5, b:"rDestello .3s steps(1) 3", bd:0 },
+  sueno:       { color:"#C9822E", t:"rApaga 4s ease-in-out infinite", d:.15, p:"none", baja:6, ps:.9, b:"", tapa:.5 },
+  enamorado:   { color:"#FF4FA8", t:"rLate 1s ease-in-out infinite", d:.03, p:"rLatido 1.1s ease-in-out infinite", ps:1, b:"rLate 1s ease-in-out infinite", bd:.06, corazon:true },
+  dormido:     { color:"#B8433C", t:"rRespira 4s ease-in-out infinite", d:0, solo:true, p:"none", ps:0, b:"", tapa:1 }
+};
+const OJOS_R = [{ cx:68, cy:102 }, { cx:172, cy:102 }], RADIO_R = 48;
+let robotDibujado = "", robotArranqueHasta = 0, robotAlertaHasta = 0, robotEraVisible = false;
+let demoRobot = null;   // estado forzado mientras se enseñan los estados en Ajustes
+function robotVisible() { return !!demoRobot || ajustes.modoRobot || (ajustes.robotGalactico && modo === "friki"); }
+function estadoRobot() {
+  if (demoRobot) return demoRobot;
+  const ahora = Date.now();
+  if (ahora < robotArranqueHasta) return "arranque";
+  if (ahora < robotAlertaHasta) return "alerta";
+  if (escuchando) return "escuchando";
+  return ROBOT[caraActual] ? caraActual : "normal";
+}
+function alertaRobot(ms) { robotAlertaHasta = Math.max(Date.now(), robotArranqueHasta) + (ms || 3000); pintarRobot(); }   // empieza a contar al acabar el arranque
+function ojoRobot(o, e, lado) {
+  const { cx, cy } = o, R = RADIO_R, c = e.color;
+  let s = `<g class="ojoR"><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#2a3a4a" stroke-width="3"/>`;
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2, apagada = !!e.solo;
+    const est = apagada ? "opacity:.08" : `animation:${e.t};animation-delay:${(i * e.d).toFixed(2)}s`;
+    s += `<line x1="${(cx + R * .82 * Math.cos(a)).toFixed(1)}" y1="${(cy + R * .82 * Math.sin(a)).toFixed(1)}" x2="${(cx + R * .95 * Math.cos(a)).toFixed(1)}" y2="${(cy + R * .95 * Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="2.4" style="${est}"/>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="${(R * .64).toFixed(1)}" fill="#120a0a" stroke="${c}" stroke-width="2" opacity="${e.ps ? 1 : .5}"/>`;
+  if (e.ps) {
+    const r = R * .28 * e.ps;
+    const pupila = e.corazon
+      ? `<path d="M${cx},${(cy + r * .9).toFixed(1)} C${(cx - r * 1.6).toFixed(1)},${(cy - r * .2).toFixed(1)} ${(cx - r * .7).toFixed(1)},${(cy - r * 1.3).toFixed(1)} ${cx},${(cy - r * .45).toFixed(1)} C${(cx + r * .7).toFixed(1)},${(cy - r * 1.3).toFixed(1)} ${(cx + r * 1.6).toFixed(1)},${(cy - r * .2).toFixed(1)} ${cx},${(cy + r * .9).toFixed(1)} Z" fill="${c}"/>`
+      : `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${c}"/><circle cx="${(cx - R * .1).toFixed(1)}" cy="${(cy - R * .12).toFixed(1)}" r="${(R * .07).toFixed(1)}" fill="#fff"/>`;
+    s += `<g style="transform:translateY(${e.baja || 0}px)"><g class="fb" style="animation:${e.p}">${pupila}</g></g>`;
+  }
+  // Párpado (rectángulo negro que tapa la parte de arriba del ojo)
+  if (e.tapa) { const h = (R + 4) * 2 * e.tapa; s += `<rect x="${cx - R - 4}" y="${cy - R - 4}" width="${(R + 4) * 2}" height="${h.toFixed(1)}" fill="#000"/>`; if (e.tapa >= 1) s += `<line x1="${cx - R * .6}" y1="${cy + 2}" x2="${cx + R * .6}" y2="${cy + 2}" stroke="${c}" stroke-width="2.5" opacity=".6"/>`; }
+  // Dormido: la única luz que respira va encima del párpado, para que se vea
+  if (e.solo) { s += `<line x1="${cx}" y1="${(cy + R * .82).toFixed(1)}" x2="${cx}" y2="${(cy + R * .95).toFixed(1)}" stroke="${c}" stroke-width="2.4" style="animation:${e.t}"/>`; }
+  // Cejas: una barra inclinada de luz sobre el ojo
+  if (e.ceja) {
+    const haciaDentro = lado === 0 ? 1 : -1;               // el lado de la nariz
+    const sube = e.ceja === "enfado" ? 1 : -1;             // enfado: baja hacia dentro; pena: sube hacia dentro
+    const xi = cx - R * .8 * haciaDentro, xd = cx + R * .8 * haciaDentro, y0 = cy - R - 10;
+    s += `<polygon points="${xi},${y0 - 9 * sube} ${xd},${y0 + 9 * sube} ${xd},${y0 + 9 * sube - 5} ${xi},${y0 - 9 * sube - 5}" fill="${c}"/>`;
+  }
+  return s + "</g>";
+}
+function barraRobot(e) {
+  let s = `<rect x="20" y="160" width="200" height="12" rx="3" fill="#111b26" stroke="#2a3a4a" stroke-width="1.2"/>`;
+  for (let i = 0; i < 16; i++) {
+    const ret = e.centro ? Math.abs(i - 7.5) * e.bd : i * (e.bd || 0);
+    const est = e.b ? `animation:${e.b};animation-delay:${ret.toFixed(2)}s` : `opacity:${e.solo && (i === 7 || i === 8) ? .5 : .12}`;
+    s += `<rect x="${(24 + i * 12).toFixed(1)}" y="163" width="8.5" height="6" rx="1.2" fill="${e.color}" style="${est}"/>`;
+  }
+  return s;
+}
+function pintarRobot() {
+  const svg = $("cara"), visible = robotVisible();
+  svg.classList.toggle("robot", visible);
+  if (!visible) { robotEraVisible = false; robotDibujado = ""; return; }
+  if (!robotEraVisible) { robotEraVisible = true; robotArranqueHasta = Date.now() + 3300; sonar("zuum"); }
+  const est = estadoRobot();
+  if (est !== robotDibujado) {
+    const e = ROBOT[est];
+    $("robot").innerHTML = ojoRobot(OJOS_R[0], e, 0) + ojoRobot(OJOS_R[1], e, 1) + barraRobot(e);   // solo formas generadas aquí
+    robotDibujado = est;
+  }
+  pintarPuntosRobot();
+}
+// 4 puntos de estado: carrito (Pico), escuchando, internet y batería
+function pintarPuntosRobot() {
+  if (!robotVisible()) return;
+  const bat = bateria.nivel === null ? "#33424d" : bateria.nivel > 0.5 ? "#3fae6a" : bateria.nivel > 0.2 ? "#d9a640" : "#e0533f";
+  const col = [
+    "#33424d",                                      // Pico: apagado hasta que haya conexión Bluetooth (fase 2)
+    escuchando ? "#7FD8FF" : "#33424d",
+    navigator.onLine ? "#3fae6a" : "#e0533f",
+    bat
+  ];
+  $("robotPuntos").innerHTML = col.map((c, i) => `<circle cx="${102 + i * 12}" cy="12" r="3.2" fill="${c}"/>`).join("");
+}
+setInterval(() => { if (robotVisible() || $("cara").classList.contains("robot")) pintarRobot(); }, 400);
+window.addEventListener("online", pintarPuntosRobot); window.addEventListener("offline", pintarPuntosRobot);
 
 // Reloj de píxeles 5×7
 const PIX = {
@@ -434,19 +612,20 @@ function desbloquearAudio() {
     try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
   }
 }
+let destinoSonido = null, campanaSonando = null;   // si no es null, los sonidos pasan por aquí (volumen propio de las campanadas)
 function tono(c, t0, tipo, f0, f1, dur, vol) {
   const o = c.createOscillator(), g = c.createGain();
   o.type = tipo; o.frequency.setValueAtTime(f0, t0);
   if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  o.connect(g); g.connect(destinoSonido || c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
 }
 function ruido(c, t0, dur, vol) {
   const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = c.createBufferSource(), g = c.createGain(); g.gain.value = vol;
-  s.buffer = b; s.connect(g); g.connect(c.destination); s.start(t0);
+  s.buffer = b; s.connect(g); g.connect(destinoSonido || c.destination); s.start(t0);
 }
 const SONIDOS = {
   bip:      (c, t) => { tono(c, t, "square", 880, 880, 0.11, 0.12); return 0.15; },
@@ -465,6 +644,78 @@ async function sonar(nombre) {
   const c = audio(); if (!c) return;
   try { const dur = SONIDOS[nombre](c, c.currentTime + 0.02); await esperar(dur * 1000 + 40); } catch (e) {}
 }
+
+// ---------- Campanadas: ruiditos horarios con volumen propio ----------
+const CAMPANAS = {
+  ordenador: (c, t) => { tono(c, t, "square", 1046, 1046, 0.12, 0.1); tono(c, t + 0.16, "square", 784, 784, 0.12, 0.1); tono(c, t + 0.32, "square", 523, 523, 0.22, 0.1); return 0.7; },
+  droide:    (c, t) => { const f = [[1800, 2600], [2400, 1500], [1300, 2900], [2700, 2000], [1600, 3100], [3000, 1700]];
+                         f.forEach((x, i) => tono(c, t + i * 0.09, "sine", x[0], x[1], 0.075, 0.13)); return 0.7; },
+  escaner:   (c, t) => { tono(c, t, "sawtooth", 300, 1500, 0.35, 0.06); tono(c, t + 0.35, "sawtooth", 1500, 300, 0.35, 0.06); return 0.8; },
+  carillon:  (c, t) => { tono(c, t, "sine", 880, 880, 1.1, 0.18); tono(c, t, "sine", 2429, 2429, 0.5, 0.05); tono(c, t + 0.45, "sine", 660, 660, 1.2, 0.18); tono(c, t + 0.45, "sine", 1822, 1822, 0.5, 0.05); return 1.7; }
+};
+function minutosDe(hhmm) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+// ¿Está esta hora dentro de un tramo sin sonido? (el inicio cuenta como silencio; el final, ya no)
+function enHorasSinSonido(d) {
+  if (!ajustes.campRespetar) return false;
+  const ahora = d.getHours() * 60 + d.getMinutes();
+  return (ajustes.campSilencios || []).some(tr => {
+    const a = minutosDe(tr.ini), b = minutosDe(tr.fin);
+    if (a === null || b === null || a === b) return false;
+    return a < b ? (ahora >= a && ahora < b) : (ahora >= a || ahora < b);   // tramos que cruzan la medianoche, como 23:00-09:00
+  });
+}
+function fraseHora(h, tipo) {
+  const en = ajustes.idioma === "en";
+  const hh = tipo === "menos" ? h + 1 : h, h12 = (hh % 12) || 12;
+  if (en) return tipo === "punto" ? `It's ${h12} o'clock.` : tipo === "cuarto" ? `It's quarter past ${h12}.` : tipo === "media" ? `It's half past ${h12}.` : `It's quarter to ${h12}.`;
+  const base = h12 === 1 ? "Es la una" : `Son las ${h12}`;
+  return base + ({ punto: " en punto.", cuarto: " y cuarto.", media: " y media.", menos: " menos cuarto." })[tipo];
+}
+async function tocarCampanada(tipo, h, probando) {
+  const c = audio(); if (!c) return false;
+  cortarCampanada();
+  const g = c.createGain(); g.gain.value = Math.max(0.05, Math.min(1, ajustes.campVolumen)) * 2; g.connect(c.destination);
+  destinoSonido = g; campanaSonando = g;
+  let t = c.currentTime + 0.05;
+  try {
+    if (tipo === "punto") {
+      t += (CAMPANAS[ajustes.campSonido] || CAMPANAS.ordenador)(c, t) + 0.25;
+      if (ajustes.campContar) { const n = (h % 12) || 12; for (let i = 0; i < n; i++) { tono(c, t, "square", 1320, 1320, 0.09, 0.1); t += 0.32; } }
+    } else {
+      const n = tipo === "cuarto" ? 1 : tipo === "media" ? 2 : 3;
+      for (let i = 0; i < n; i++) { tono(c, t, "sine", 1568, 1568, 0.12, 0.16); t += 0.25; }
+    }
+  } finally { destinoSonido = null; }   // los tonos ya están programados: el resto de sonidos vuelve a su volumen normal
+  await esperar((t - c.currentTime) * 1000 + 100);
+  if (campanaSonando !== g) return true;   // la han cortado (alguien ha empezado a hablar)
+  cortarCampanada();
+  if (ajustes.campDecir && (probando || !ocupado())) {
+    const frase = (robotVisible() && ajustes.idioma !== "en" ? "Unidad AranKo informa: " : "") + fraseHora(h, tipo);
+    subtitular("sistema", frase); await hablar(frase);
+  }
+  return true;
+}
+// Corta en seco una campanada que esté sonando (por ejemplo, si AranKo va a hablar o escuchar)
+function cortarCampanada() {
+  const g = campanaSonando; if (!g) return;
+  campanaSonando = null;
+  try { g.gain.setValueAtTime(0, g.context.currentTime); g.disconnect(); } catch (e) {}
+}
+let ultimaCampanada = "";
+function revisarCampanada() {
+  const d = new Date(), m = d.getMinutes();
+  if (m % 15 !== 0) return;
+  const clave = d.toDateString() + " " + d.getHours() + ":" + m;
+  if (clave === ultimaCampanada) return;
+  const tipo = m === 0 ? "punto" : m === 15 ? "cuarto" : m === 30 ? "media" : "menos";
+  const activa = { punto: ajustes.campanadas, cuarto: ajustes.campCuartos, media: ajustes.campMedias, menos: ajustes.campMenosCuarto }[tipo];
+  if (!activa || ajustes.silencio || enHorasSinSonido(d)) { ultimaCampanada = clave; return; }
+  if (document.visibilityState !== "visible") return;            // con la app en segundo plano no suena (el navegador la duerme)
+  if (hablando || escuchando || pensandoAhora || guion) return;   // lo vuelve a intentar dentro del mismo minuto
+  ultimaCampanada = clave;
+  tocarCampanada(tipo, d.getHours());
+}
+setInterval(revisarCampanada, 5000);
 
 // =====================================================================
 // 3. VOZ: hablar
@@ -491,6 +742,7 @@ function locucion(t, idioma, miTurno) {
       u.lang = idioma === "en" ? "en-US" : "es-ES";
       const v = vozPara(idioma); if (v) u.voice = v;
       u.rate = idioma === "en" ? 0.95 : 1.02;
+      if (robotVisible()) { u.pitch = 0.55; u.rate = idioma === "en" ? 0.9 : 0.95; }   // voz más grave de robot
       u.onend = fin; u.onerror = fin;
       speechSynthesis.speak(u);
     } catch (e) { fin(); }
@@ -499,7 +751,7 @@ function locucion(t, idioma, miTurno) {
 // Habla un texto; las etiquetas [bip], [zuum]… se convierten en sonidos. Devuelve una promesa que acaba al terminar.
 async function hablar(t, idioma) {
   idioma = idioma || ajustes.idioma;
-  pararVoz();
+  pararVoz(); cortarCampanada();
   const miTurno = turnoVoz;
   const trozos = String(t || "").split(/\[([a-zñ]+)\]/i);
   hablando = true; bajarRadio(true);
@@ -525,7 +777,7 @@ let escuchando = false, reco = null;
 function oirUnaVez(idioma) {
   return new Promise((ok, mal) => {
     if (!Reconocedor) { mal(new Error("Este navegador no reconoce la voz. Escribe el mensaje.")); return; }
-    pararEscuchaNombre();
+    pararEscuchaNombre(); cortarCampanada();
     let resultado = "", terminado = false;
     const acabar = (err) => {
       if (terminado) return; terminado = true;
@@ -567,26 +819,72 @@ async function decirYMostrar(t, cara, ms) {
 }
 async function empezarDialogo(m) {
   pararTodo(true);
-  modo = m; dialogo = true;
+  modo = m; dialogo = true; pintarRobot();
   if (ajustes.silencio) { fijar("silencio", false); }   // si le llamas, vuelve a hablar
   ultimaActividad = Date.now();
   ocultarBarra();
   ultimoYo = "";
-  const tr = tratoActual();
-  let saludo;
-  if (ajustes.idioma === "en") saludo = m === "friki" ? `[zuum] Galactic unit AranKo online. [bipbip] What is your command, ${tr}?` : `Yes, ${tr}? What can I do for you?`;
-  else saludo = m === "friki" ? `[zuum] Unidad galáctica AranKo en línea. [bipbip] ¿Qué quieres, ${tr}?` : `¿Qué quieres, ${tr}?`;
-  await decirYMostrar(saludo, m === "friki" ? "sorprendido" : "contento", 4000);
+  await decirYMostrar(elegirSaludo(m), m === "friki" ? "sorprendido" : "contento", 4000);
   bucleDialogo();
+}
+// Saludos variados: se elige uno al azar según la hora, sin repetir los últimos
+const ultimosSaludos = [];
+function listaSaludos(m) {
+  const h = new Date().getHours(), en = ajustes.idioma === "en";
+  const nombre = ajustes.nombre;
+  const tr = m === "friki" ? (en ? ajustes.trato.replace(/^amo\b/i, "Master") : ajustes.trato) : tratoActual();
+  const pend = tareas.filter(x => !x.hecha).length;
+  const temp = estadoTiempo.actual ? Math.round(estadoTiempo.actual.temperature_2m) : null;
+  const L = [];
+  if (m === "friki") {
+    if (en) L.push(`[zuum] Galactic unit AranKo online. [bipbip] What is your command, ${tr}?`, `[bip] Systems ready, ${tr}. [boop] Awaiting orders.`,
+      `[chirrido] Transmission received, ${tr}. What do you need?`, `[bipbip] At your service, ${tr}. Tell me.`, `[zuum] Circuits warmed up, ${tr}. Speak.`);
+    else L.push(`[zuum] Unidad galáctica AranKo en línea. [bipbip] ¿Qué desea, ${tr}?`, `[bip] Sistemas listos, ${tr}. [boop] Esperando órdenes.`,
+      `[chirrido] Transmisión recibida, ${tr}. ¿Qué necesita?`, `[bipbip] A sus órdenes, ${tr}. Diga.`, `[zuum] Circuitos calientes, ${tr}. Le escucho.`,
+      `[bip] [bip] Escáner activado, ${tr}. ¿Cuál es la misión?`, `[boop] Unidad AranKo informa: todo en orden, ${tr}. ¿Qué hacemos?`);
+    if (en && pend) L.push(`[bipbip] ${tr}, my records show ${pend} pending task${pend > 1 ? "s" : ""}. Your orders?`);
+    if (!en && pend) L.push(`[bipbip] ${tr}, constan ${pend} tarea${pend > 1 ? "s" : ""} pendiente${pend > 1 ? "s" : ""} en mis registros. ¿Qué ordena?`);
+    return L;
+  }
+  if (en) {
+    L.push(`Yes, ${tr}? What can I do for you?`, `I'm listening, ${nombre}.`, `Hi ${nombre}! What's up?`, `Tell me, ${nombre}.`, `Here I am. How can I help?`);
+    if (h >= 6 && h < 12) L.push(`Good morning, ${nombre}! What's the plan?`);
+    else if (h >= 12 && h < 20) L.push(`Good afternoon, ${nombre}. What do you need?`);
+    else L.push(`Good evening, ${nombre}. What can I do?`);
+    if (temp !== null) L.push(`It's ${temp} degrees outside. What do you need, ${nombre}?`);
+    if (pend) L.push(`You have ${pend} pending task${pend > 1 ? "s" : ""}. Can I help?`);
+    return L;
+  }
+  L.push(`¿Qué quieres, ${nombre}?`, `Dime, ${nombre}.`, `Aquí estoy, ¿en qué te ayudo?`, `Te escucho, ${nombre}.`, `¿Qué se te ofrece?`, `Cuéntame.`, `¡Hola, ${nombre}! ¿Qué hacemos?`, `A tu servicio. ¿Qué necesitas?`);
+  if (h >= 6 && h < 12) L.push(`Buenos días, ${nombre}. ¿Qué hacemos hoy?`, `¡Buenos días! ¿Empezamos?`);
+  else if (h >= 12 && h < 15) L.push(`¿Qué tal la mañana, ${nombre}?`, `Hora de comer casi… ¿qué necesitas?`);
+  else if (h >= 15 && h < 21) L.push(`Buenas tardes, ${nombre}. ¿Qué tal?`, `¿Qué tal la tarde? Dime.`);
+  else L.push(`Buenas noches, ${nombre}. ¿En qué te ayudo?`, `¿Todavía despierto, ${nombre}? Dime.`);
+  if (temp !== null) L.push(`Fuera hay ${temp} grados. ¿Qué necesitas, ${nombre}?`);
+  if (pend) L.push(`Tienes ${pend} tarea${pend > 1 ? "s" : ""} pendiente${pend > 1 ? "s" : ""}. ¿Te ayudo con algo?`);
+  return L;
+}
+function elegirSaludo(m) {
+  const L = listaSaludos(m);
+  const libres = L.filter(x => !ultimosSaludos.includes(x));
+  const s = (libres.length ? libres : L)[Math.floor(Math.random() * (libres.length ? libres.length : L.length))];
+  ultimosSaludos.push(s); if (ultimosSaludos.length > 3) ultimosSaludos.shift();
+  return s;
 }
 async function bucleDialogo() {
   while (dialogo) {
     let t;
     try { t = await oirUnaVez(); }
-    catch (e) { dialogo = false; anotar("sistema", e.message); mostrarCara("triste", 4000); break; }
+    catch (e) { dialogo = false; anotar("sistema", e.message); mostrarCara("triste", 4000); alertaRobot(3000); break; }
     if (!dialogo) break;
     if (!t) { dialogo = false; subtitular("sistema", ajustes.idioma === "en" ? "Waiting. Tap my face to talk." : "Me quedo esperando. Tócame para hablar."); sonar("fin"); break; }
     await procesar(t);
+  }
+  // Acabado el diálogo galáctico, vuelve la cara normal (salvo con «modo robot» fijo o en la práctica de inglés)
+  if (!dialogo && !guion && !ajustes.modoRobot && modo === "friki") {
+    const volver = () => { if (!dialogo && !guion && !ajustes.modoRobot && modo === "friki") { modo = "normal"; pintarRobot(); } };
+    const falta = robotAlertaHasta - Date.now();   // si está enseñando la alerta, espera a que termine
+    if (falta > 0) setTimeout(volver, falta + 100); else volver();
   }
   revisarEscuchaNombre();
 }
@@ -600,6 +898,12 @@ function pararTodo(silencioso) {
 
 // Órdenes que se resuelven en el móvil, sin esperar a Gemini
 const ORDENES = [
+  { re: /^(modo robot|activa(r)? (el )?modo robot|pon(te)? (el )?modo robot|cara de robot|robot mode)\b/, f: async () => {
+      fijar("modoRobot", true); modo = "friki"; pintarRobot();
+      await decirYMostrar(ajustes.idioma === "en" ? `[zuum] Robot mode activated, ${tratoActual()}. [bipbip]` : `[zuum] Modo robot activado, ${tratoActual()}. [bipbip]`, "contento"); return true; } },
+  { re: /^(modo normal|cara normal|quita(r)? (el )?modo robot|desactiva(r)? (el )?modo robot|normal mode)\b/, f: async () => {
+      fijar("modoRobot", false); modo = "normal"; pintarRobot();
+      await decirYMostrar(ajustes.idioma === "en" ? `Back to normal, ${tratoActual()}.` : `Vuelvo a mi cara de siempre, ${tratoActual()}.`, "contento"); return true; } },
   { re: /^(callate|calla|silencio|cierra el pico|shut up|be quiet|quiet|silence)\b/, f: async () => {
       pararVoz(); fijar("silencio", true); dialogo = false;
       subtitular("sistema", ajustes.idioma === "en" ? "Silent mode. Say «you can talk» or tap me." : "Modo silencio. Dime «ya puedes hablar» o tócame."); return true; } },
@@ -612,7 +916,7 @@ const ORDENES = [
       await decirYMostrar(`Sure, ${tratoActual()}! From now on I'll speak American English. Say «back to Spanish» to switch.`, "contento"); return true; } },
   { re: /\b(vuelve al|volvamos al|cambia al|pasa al|hablemos en|habla(me)? en) espanol\b|\b(back to|speak|switch to) spanish\b|^(spanish|espanol)( please)?$/, f: async () => {
       fijar("idioma", "es"); historial.length = 0;
-      await decirYMostrar(`Vale, ${ajustes.trato}, volvemos al español.`, "contento"); return true; } },
+      await decirYMostrar(`Vale, ${tratoActual()}, volvemos al español.`, "contento"); return true; } },
   { re: /\b(dialogo|conversacion|practica) (en|de) ingles\b|\bpractice (a |the )?(dialog(ue)?|conversation)\b|\blet'?s practice\b/, f: async (t) => {
       const m = t.match(/\b(?:sobre|de|about)\s+(.+)$/); empezarGuion(m && !/ingles|english/.test(m[1]) ? m[1] : ""); return true; } },
   { re: /\b(que ves|que es esto|mira esto|que tengo aqui|que hay delante|que llevo|lee esto|what do you see|what is this|look at this|read this)\b/, f: async (t, original) => {
@@ -766,7 +1070,7 @@ async function conversar(pregunta, imagen) {
     pensandoAhora = false;
     dialogo = false;
     anotar("sistema", e.message); sonar("error");
-    mostrarCara("triste", 5000);
+    mostrarCara("triste", 5000); alertaRobot(3000);
   } finally { clearInterval(latido); pensandoAhora = false; }
 }
 
@@ -784,7 +1088,7 @@ async function buscarModelos() {
     if (!modelos.length) throw new Error("no hay modelos de texto disponibles");
     rellenarModelos(modelos);
     if (!modelos.includes(ajustes.modelo)) {
-      fijar("modelo", modelos.find(m => /flash/.test(m) && !/lite/.test(m)) || modelos[0]);
+      fijar("modelo", modelos.find(m => /flash-lite$/.test(m)) || modelos.find(m => /flash/.test(m)) || modelos[0]);
       $("sModelo").value = ajustes.modelo;
     }
     texto(est, `${modelos.length} modelos. Elegido: ${ajustes.modelo}.`);
@@ -865,7 +1169,7 @@ async function memorizar(original) {
     recuerdos.unshift(rec); guardarRecuerdos();
     pensandoAhora = false;
     await decirYMostrar((ajustes.idioma === "en" ? "Saved in my memory: " : "Guardado en mi memoria: ") + rec.titulo + ".", "contento");
-  } catch (e) { pensandoAhora = false; anotar("sistema", e.message); mostrarCara("triste", 4000); }
+  } catch (e) { pensandoAhora = false; anotar("sistema", e.message); mostrarCara("triste", 4000); alertaRobot(3000); }
   finally { pensandoAhora = false; }
 }
 function pintarRecuerdos() {
@@ -934,7 +1238,7 @@ async function verConCamara(pregunta) {
   subtitular("sistema", ajustes.idioma === "en" ? "Looking…" : "Mirando…");
   let foto;
   try { foto = await hacerFoto(); }
-  catch (e) { anotar("sistema", e.message); mostrarCara("triste", 4000); return; }
+  catch (e) { anotar("sistema", e.message); mostrarCara("triste", 4000); alertaRobot(3000); return; }
   await conversar(pregunta + (ajustes.idioma === "en" ? " (answer about the attached photo from my camera)" : " (responde sobre la foto adjunta de mi cámara)"), foto);
 }
 $("barCamara").addEventListener("click", (e) => { e.stopPropagation(); ocultarBarra(); desbloquearAudio(); anotar("yo", "¿Qué ves?"); verConCamara(); });
@@ -994,8 +1298,11 @@ async function ponerRadio(id) {
       } catch (err) {}
     }
   } catch (err) {
-    radio.actual = ""; texto($("rEstado"), err.message || ("No se puede reproducir " + e.nombre + "."));
+    radio.actual = "";
+    const propio = err && /No encuentro la dirección/.test(err.message || "");
+    texto($("rEstado"), propio ? err.message : `No se puede reproducir ${e.nombre}: la emisora no responde o su dirección ha cambiado. Pega una dirección propia (https) abajo.`);
     subtitular("sistema", "No puedo poner " + e.nombre + ".");
+    alertaRobot(3000);
   }
   pintarRadio(); pintarDatos();
 }
@@ -1053,7 +1360,7 @@ async function empezarGuion(tema) {
     guion = { titulo: r.titulo || "Dialogue", turnos, vocab: r.vocabulario || [], i: 0, intentos: 0, aciertos: [] };
     await decirYMostrar(`Let's practice! Today's dialogue: ${guion.titulo}. I read my lines, you read yours. Say «repeat», «skip» or «stop» at any time.`, "contento");
     avanzarGuion();
-  } catch (e) { pensandoAhora = false; guion = null; anotar("sistema", e.message); mostrarCara("triste", 4000); }
+  } catch (e) { pensandoAhora = false; guion = null; anotar("sistema", e.message); mostrarCara("triste", 4000); alertaRobot(3000); }
   finally { pensandoAhora = false; }
 }
 async function avanzarGuion() {
@@ -1068,9 +1375,13 @@ async function avanzarGuion() {
     // Turno del usuario: muestra su frase y escucha
     mostrarLinea(turno.texto);
     let oido;
-    try { oido = await oirUnaVez("en"); } catch (e) { anotar("sistema", e.message); guion = null; return; }
+    try { oido = await oirUnaVez("en"); } catch (e) { anotar("sistema", e.message); alertaRobot(3000); guion = null; return; }
     if (!guion) return;
-    if (!oido) { subtitular("sistema", "I didn't hear you. Tap my face to stop, or read your line."); guion.intentos++; if (guion.intentos >= 3) { guion = null; return; } continue; }
+    if (!oido) {
+      guion.intentos++;
+      if (guion.intentos >= 3) { await terminarGuion(true); return; }
+      subtitular("sistema", "I didn't hear you. Read your line, or tap my face to stop."); continue;
+    }
     const seguir = await respuestaGuion(oido);
     if (!seguir) return;
   }
@@ -1137,7 +1448,7 @@ function revisarEscuchaNombre() {
   recoNombre.onresult = (e) => {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const t = sinTildes(e.results[i][0].transcript);
-      if (/\b(aranko|aranco|aran ko|aran co|arranco|arancos|arango)\b/.test(t)) { pararEscuchaNombre(); empezarDialogo("normal"); return; }
+      if (/\b(aranko|aranco|aran ko|aran co|arranco|arancos|arango)\b/.test(t)) { pararEscuchaNombre(); empezarDialogo(ajustes.modoRobot ? "friki" : "normal"); return; }
     }
   };
   recoNombre.onerror = (e) => { if (e.error === "not-allowed") { fijar("oirNombre", false); anotar("sistema", "Sin permiso de micrófono: desactivo «Escuchar mi nombre»."); } };
@@ -1165,7 +1476,7 @@ $("pantalla").addEventListener("pointerup", (e) => {
   if ($("barra").classList.contains("visible")) { ocultarBarra(); return; }
   if (toqueEspera) { clearTimeout(toqueEspera); toqueEspera = null; empezarDialogo("friki"); return; }   // dos toques
   if (ocupado()) { pararTodo(); return; }                                                       // un toque mientras habla: parar
-  toqueEspera = setTimeout(() => { toqueEspera = null; empezarDialogo("normal"); }, 300);       // un toque
+  toqueEspera = setTimeout(() => { toqueEspera = null; empezarDialogo(ajustes.modoRobot ? "friki" : "normal"); }, 300);   // un toque (en modo robot, saludo de robot)
 });
 $("pantalla").addEventListener("pointercancel", () => { toqueIni = null; });
 document.addEventListener("pointerdown", () => {
@@ -1228,7 +1539,7 @@ function anotar(quien, t, soloPanel) {
 }
 $("btnMic").addEventListener("click", async () => {
   if (escuchando) { pararEscucha(); return; }
-  try { const t = await oirUnaVez(); if (t) await enviarTexto(t); } catch (e) { anotar("sistema", e.message); }
+  try { const t = await oirUnaVez(); if (t) await enviarTexto(t); } catch (e) { anotar("sistema", e.message); alertaRobot(3000); }
 });
 $("escribir").addEventListener("submit", (e) => { e.preventDefault(); const t = $("texto").value.trim(); if (t) { $("texto").value = ""; enviarTexto(t); } });
 alAbrir.hablar = () => { const c = $("charla"); if (c.lastChild) c.lastChild.scrollIntoView({ block: "end" }); };
@@ -1587,7 +1898,14 @@ function infoClave() {
 }
 function cargarAjustesEnPantalla() {
   $("sClave").value = ajustes.clave; infoClave(); rellenarModelos([]);
-  $("sTrato").value = ajustes.trato;
+  $("sTrato").value = ajustes.trato; $("sNombreUsu").value = ajustes.nombre;
+  $("sRobot").checked = ajustes.modoRobot; $("sRobotGal").checked = ajustes.robotGalactico;
+  $("sCamp").checked = ajustes.campanadas; $("sCampContar").checked = ajustes.campContar; $("sCampCuartos").checked = ajustes.campCuartos;
+  $("sCampMedias").checked = ajustes.campMedias; $("sCampMenos").checked = ajustes.campMenosCuarto; $("sCampDecir").checked = ajustes.campDecir;
+  $("sCampSonido").value = ajustes.campSonido; $("sCampVol").value = ajustes.campVolumen; $("sCampRespetar").checked = ajustes.campRespetar;
+  const sil = ajustes.campSilencios || [];
+  $("sSil1i").value = (sil[0] || {}).ini || ""; $("sSil1f").value = (sil[0] || {}).fin || "";
+  $("sSil2i").value = (sil[1] || {}).ini || ""; $("sSil2f").value = (sil[1] || {}).fin || "";
   $("sVoz").checked = ajustes.voz; $("sRuidos").checked = ajustes.ruidos; $("sSilencio").checked = ajustes.silencio;
   $("sIdioma").value = ajustes.idioma; $("sNombre").checked = ajustes.oirNombre;
   $("sCiudad").value = ajustes.ciudad.nombre === "Mi ubicación" ? "" : ajustes.ciudad.nombre;
@@ -1608,6 +1926,39 @@ $("sProbar").addEventListener("click", async () => {
   catch (e) { texto($("sGeminiEstado"), e.message); }
 });
 $("sTrato").addEventListener("change", () => fijar("trato", $("sTrato").value.trim() || "amo Luke"));
+$("sNombreUsu").addEventListener("change", () => fijar("nombre", $("sNombreUsu").value.trim() || "Iñaki"));
+$("sRobot").addEventListener("change", () => { fijar("modoRobot", $("sRobot").checked); if (!ajustes.modoRobot && modo === "friki" && !dialogo) modo = "normal"; pintarRobot(); });
+$("sRobotGal").addEventListener("change", () => { fijar("robotGalactico", $("sRobotGal").checked); pintarRobot(); });
+$("sProbarRobot").addEventListener("click", () => {
+  if (demoRobot) return;                                                // ya se está enseñando
+  cerrarPaneles();
+  const lista = ["arranque", "normal", "escuchando", "pensando", "alerta", ...LISTA_CARAS.filter(c => c !== "normal" && c !== "pensando")];
+  let i = 0;
+  const paso = () => {
+    if (i >= lista.length) { robotArranqueHasta = 0; robotAlertaHasta = 0; demoRobot = null; soltarCara(); pintarRobot(); return; }
+    demoRobot = lista[i]; robotDibujado = ""; subtitular("sistema", "Robot: " + lista[i]); pintarRobot();
+    i++; setTimeout(paso, lista[i - 1] === "arranque" ? 3500 : 2500);
+  };
+  robotEraVisible = true;
+  paso();
+});
+[["sCamp", "campanadas"], ["sCampContar", "campContar"], ["sCampCuartos", "campCuartos"], ["sCampMedias", "campMedias"], ["sCampMenos", "campMenosCuarto"], ["sCampDecir", "campDecir"], ["sCampRespetar", "campRespetar"]]
+  .forEach(([id, k]) => $(id).addEventListener("change", () => fijar(k, $(id).checked)));
+$("sCampSonido").addEventListener("change", () => fijar("campSonido", $("sCampSonido").value));
+$("sCampVol").addEventListener("change", () => fijar("campVolumen", Number($("sCampVol").value)));
+function guardarSilencios() {
+  const tr = [[$("sSil1i").value, $("sSil1f").value], [$("sSil2i").value, $("sSil2f").value]].filter(x => x[0] && x[1]).map(x => ({ ini: x[0], fin: x[1] }));
+  fijar("campSilencios", tr);
+  texto($("sCampEstado"), tr.length ? "Sin sonido: " + tr.map(x => `de ${x.ini} a ${x.fin}`).join(" y ") + "." : "Sin horas de silencio.");
+}
+["sSil1i", "sSil1f", "sSil2i", "sSil2f"].forEach(id => $(id).addEventListener("change", guardarSilencios));
+$("sProbarCamp").addEventListener("click", async () => {
+  desbloquearAudio(); fijar("campVolumen", Number($("sCampVol").value));
+  const h = new Date().getHours();
+  texto($("sCampEstado"), "Sonando una campanada en punto de las " + (((h % 12) || 12)) + "…");
+  const ok = await tocarCampanada("punto", h, true);
+  texto($("sCampEstado"), ok ? "Si no has oído nada, sube el volumen multimedia del móvil." : "Este navegador no puede generar sonidos.");
+});
 $("sVoz").addEventListener("change", () => { fijar("voz", $("sVoz").checked); if (!ajustes.voz) pararVoz(); });
 $("sRuidos").addEventListener("change", () => fijar("ruidos", $("sRuidos").checked));
 $("sSilencio").addEventListener("change", () => { fijar("silencio", $("sSilencio").checked); if (ajustes.silencio) pararVoz(); });
@@ -1660,6 +2011,7 @@ document.addEventListener("visibilitychange", () => {
   } else {
     pararEscuchaNombre();
     if (dialogo || guion) pararTodo(true);
+    if (!ajustes.modoRobot && modo === "friki") { modo = "normal"; pintarRobot(); }
   }
 });
 
