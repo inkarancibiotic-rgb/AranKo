@@ -49,6 +49,8 @@
   #subtitulo .sistema { color:#ffb366; font-size:.85em; }
   #subtitulo .linea { color:#ffe08a; }
   #subtitulo.oculto { opacity:0; }
+  #aviso { font: 600 11px ui-monospace, "Roboto Mono", monospace; fill:#ffb366; letter-spacing:.5px; }
+  #aviso.sonando { fill:#ff6a4a; font-size:13px; animation: rDestello .6s steps(1) infinite; }
 
   /* ---------- Datos bajo la cara ---------- */
   #datos { position:fixed; left:0; right:0; bottom: calc(10px + env(safe-area-inset-bottom));
@@ -137,6 +139,7 @@
       <div xmlns="http://www.w3.org/1999/xhtml" id="subtitulo"></div>
     </foreignObject>
     <g id="reloj" fill="#5f8fa6"></g>
+    <text id="aviso" x="120" y="306" text-anchor="middle"></text>
   </svg>
 </div>
 <div id="datos"><div id="dLinea"></div><div id="dBat"></div></div>
@@ -152,6 +155,8 @@
   <button data-abre="radio"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="15.5" cy="14" r="2.5"/><path d="M7 12h3M7 15h3M6 8l11-5"/></svg>Radio</button>
   <button data-abre="memoria"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tareas</button>
   <button id="barCamara"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>¿Qué ves?</button>
+  <button data-abre="alarmas"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l3-2.5M20 5l-3-2.5"/></svg>Alarmas</button>
+  <button data-abre="paseo"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M9 11l3-3 3 3 3 1M12 8l-2 5"/></svg>Paseo</button>
   <button data-abre="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
 </nav>
 
@@ -252,6 +257,63 @@
   </div>
 </section>
 
+<!-- Alarmas y cuentas atrás -->
+<section class="panel" id="p-alarmas">
+  <div class="cab"><h2>Alarmas y cuentas atrás</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div class="botones" id="aParar" style="display:none"><button class="boton principal" id="aBtnParar">Parar</button><button class="boton" id="aBtnAplazar">5 minutos más</button></div>
+    <div class="tarjeta">
+      <strong>En marcha</strong>
+      <div id="alLista"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Nueva</strong>
+      <form id="aNuevaAlarma" class="botones" autocomplete="off" style="flex-wrap:nowrap">
+        <input id="aHora" type="time" required style="max-width:45%">
+        <input id="aEtiqueta" placeholder="Nota">
+        <button class="boton principal" type="submit">⏰</button>
+      </form>
+      <form id="aNuevaCuenta" class="botones" autocomplete="off" style="flex-wrap:nowrap">
+        <input id="aMinutos" type="number" min="1" max="1440" step="1" placeholder="Minutos" required style="max-width:45%">
+        <input id="aEtiqueta2" placeholder="Nota">
+        <button class="boton principal" type="submit">⏳</button>
+      </form>
+      <div class="tenue">Por voz: «alarma a las 7 y media», «avísame en 10 minutos», «cuenta atrás de 5 minutos», «¿cuánto falta?», «cancela la alarma». Al sonar: un toque o «para» la apagan; «cinco minutos más» la aplaza. Si no la paras, suena 1 minuto y vuelve a avisar cada 5 minutos, hasta 3 veces.</div>
+    </div>
+    <div class="tarjeta">
+      <strong>Sonido</strong>
+      <label for="aVol">Volumen de las alarmas</label>
+      <input id="aVol" type="range" min="0.1" max="1" step="0.05">
+      <div class="botones"><button class="boton" id="aProbar">Probar sonido</button></div>
+      <div class="tenue">Importante: solo suenan con AranKo abierto y en pantalla (deja activado «Pantalla siempre encendida»). Chrome no deja sonar a una web con la pantalla apagada o la app en segundo plano. Para despertarte de forma segura, pon también la alarma en el Reloj del móvil.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Paseo -->
+<section class="panel" id="p-paseo">
+  <div class="cab"><h2>Paseo</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div class="tarjeta">
+      <div id="pEstado" class="tenue">No estamos de paseo.</div>
+      <div class="botones">
+        <button class="boton principal" id="pEmpezar">Empezar paseo</button>
+        <button class="boton" id="pMirar">¿Por dónde voy?</button>
+        <button class="boton" id="pVolver">Volver al inicio</button>
+        <button class="boton" id="pTerminar">Terminar paseo</button>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <strong>Cómo funciona</strong>
+      <div class="tenue">Lleva el móvil en el bolsillo de la camisa con la cámara de atrás asomando y la pantalla encendida. Di «vamos a dar un paseo». Cuando quieras una idea, di «¿por dónde voy?»: AranKo hace una foto, se la manda a Gemini y te propone adónde ir. Con el GPS mide lo que andas y te avisa al llegar. «Vuelve» te guía al punto de salida; «para» deja de guiarte; «¿cuánto he andado?»; «termina el paseo».</div>
+    </div>
+    <div class="tarjeta">
+      <strong>Seguridad y privacidad</strong>
+      <div class="tenue">AranKo solo te orienta: las distancias y los giros son aproximados y el GPS puede equivocarse varios metros. Mira tú siempre, sobre todo al cruzar: nunca te dirá que cruces una calle. No sirve para guiar a una persona que no ve. Las fotos se mandan a Gemini (Google) y no se guardan en el móvil. Gasta batería: pantalla, cámara y GPS encendidos.</div>
+    </div>
+  </div>
+</section>
+
 <!-- Ajustes -->
 <section class="panel" id="p-ajustes">
   <div class="cab"><h2>Ajustes</h2><button class="cerrar">Cerrar</button></div>
@@ -278,7 +340,7 @@
       <div class="fila"><span>Modo silencio (no habla ni suena)</span><input type="checkbox" id="sSilencio"></div>
       <div class="fila"><span>Idioma de la conversación</span>
         <select id="sIdioma" style="width:auto"><option value="es">Español</option><option value="en">Inglés (EE. UU.)</option></select></div>
-      <div class="fila"><span>Escuchar mi nombre «AranKo» (experimental, gasta batería)</span><input type="checkbox" id="sNombre"></div>
+      <div class="fila"><span>Escuchar mi nombre «AranKo» (experimental, gasta batería; no escucha mientras suena la radio)</span><input type="checkbox" id="sNombre"></div>
       <div class="botones"><button class="boton" id="sProbarRuidos">Probar ruiditos</button><button class="boton" id="sProbarVoces">Probar voces</button></div>
       <div id="sVozEstado" class="tenue"></div>
     </div>
@@ -334,16 +396,16 @@
     <div class="tarjeta tenue">
       <strong style="color:var(--texto)">Cómo se usa</strong><br>
       Un toque en la cara: hablar. Dos toques: modo galáctico (con cara de robot). Deslizar hacia arriba: este menú.
-      Mientras habla o escucha, un toque lo para. Por voz: «modo robot», «modo normal», «cállate», «ya puedes hablar», «qué hora es», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
+      Mientras habla o escucha, un toque lo para. Por voz: «alarma a las…», «avísame en 10 minutos», «vamos a dar un paseo», «modo robot», «modo normal», «cállate», «ya puedes hablar», «qué hora es», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
     </div>
-    <p class="tenue">AranKo v5 (fase 1, sin carrito).</p>
+    <p class="tenue">AranKo v6.1 (fase 1, sin carrito).</p>
   </div>
 </section>
 
 <script>
 "use strict";
 /* =====================================================================
-   AranKo PWA · v5 (fase 1, móvil quieto)
+   AranKo PWA · v6.1 (fase 1, móvil quieto)
    Nada de claves dentro del código: la clave de Gemini y el ID de
    cliente de Google se escriben en Ajustes y se guardan en este móvil.
    ===================================================================== */
@@ -382,7 +444,8 @@ const ajustes = {
   campVolumen: guardado.leer("campVolumen", 0.5),
   campSonido: guardado.leer("campSonido", "ordenador"),
   campRespetar: guardado.leer("campRespetar", true),
-  campSilencios: guardado.leer("campSilencios", [{ ini: "15:00", fin: "17:00" }, { ini: "23:00", fin: "09:00" }])
+  campSilencios: guardado.leer("campSilencios", [{ ini: "15:00", fin: "17:00" }, { ini: "23:00", fin: "09:00" }]),
+  alarmaVolumen: guardado.leer("alarmaVolumen", 0.8)
 };
 // v5: el modelo por defecto pasa a ser Flash-Lite (una sola vez; luego respeta lo que elijas en Ajustes)
 if (!guardado.leer("migradoV5", false)) {
@@ -581,7 +644,7 @@ let ultimaActividad = Date.now();
 let caraTemporal = null, finTemporal = 0;
 function caraBase() {
   const h = new Date().getHours(), quieto = (Date.now() - ultimaActividad) / 60000;
-  if (ocupado()) return "normal";
+  if (ocupado() || paseo || alarmaSonando) return "normal";
   if ((h >= 0 && h < 7) || quieto > 10) return "dormido";
   if (bateria.nivel !== null && bateria.nivel < 0.15 && !bateria.cargando) return "sueno";
   if (quieto > 5 || h >= 23) return "sueno";
@@ -711,7 +774,7 @@ function revisarCampanada() {
   const activa = { punto: ajustes.campanadas, cuarto: ajustes.campCuartos, media: ajustes.campMedias, menos: ajustes.campMenosCuarto }[tipo];
   if (!activa || ajustes.silencio || enHorasSinSonido(d)) { ultimaCampanada = clave; return; }
   if (document.visibilityState !== "visible") return;            // con la app en segundo plano no suena (el navegador la duerme)
-  if (hablando || escuchando || pensandoAhora || guion) return;   // lo vuelve a intentar dentro del mismo minuto
+  if (hablando || escuchando || pensandoAhora || guion || alarmaSonando) return;   // lo vuelve a intentar dentro del mismo minuto
   ultimaCampanada = clave;
   tocarCampanada(tipo, d.getHours());
 }
@@ -781,13 +844,13 @@ function oirUnaVez(idioma) {
     let resultado = "", terminado = false;
     const acabar = (err) => {
       if (terminado) return; terminado = true;
-      escuchando = false; $("btnMic").classList.remove("escuchando"); bajarRadio(false);
+      escuchando = false; ultimoMicro = Date.now(); $("btnMic").classList.remove("escuchando"); bajarRadio(false); setTimeout(reanudarRadio, 300);
       if (err) mal(err); else ok(resultado);
     };
     reco = new Reconocedor();
     reco.lang = (idioma || ajustes.idioma) === "en" ? "en-US" : "es-ES";
     reco.interimResults = false; reco.maxAlternatives = 1; reco.continuous = false;
-    reco.onstart = () => { escuchando = true; $("btnMic").classList.add("escuchando"); };
+    reco.onstart = () => { escuchando = true; ultimoMicro = Date.now(); $("btnMic").classList.add("escuchando"); };
     reco.onresult = (e) => { resultado = (e.results[0] && e.results[0][0] && e.results[0][0].transcript || "").trim(); };
     reco.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") acabar(new Error("Chrome no tiene permiso para el micrófono. Actívalo en los permisos del sitio (candado junto a la dirección)."));
@@ -796,7 +859,7 @@ function oirUnaVez(idioma) {
       // no-speech y aborted: acaba sin texto
     };
     reco.onend = () => acabar(null);
-    escuchando = true; bajarRadio(true);
+    escuchando = true; ultimoMicro = Date.now(); bajarRadio(true);
     sonar("escucho");
     try { reco.start(); } catch (e) { acabar(null); }
   });
@@ -925,7 +988,10 @@ const ORDENES = [
       pararRadio(); subtitular("sistema", "Radio parada."); return true; } },
   { re: /\b(pon|ponme|enciende|sintoniza|play|turn on)\b.*\b(radio|cope|maria|vaughan|vaugan|bogan|onda cero|ondacero|megastar|mega star|emisora)\b/, f: async (t) => {
       const e = EMISORAS.find(x => x.alias.test(t)) || EMISORAS.find(x => x.id === guardado.leer("ultimaRadio", "")) || EMISORAS[0];
-      await ponerRadio(e.id); return true; } },
+      await ponerRadio(e.id);
+      // Con la radio sonando no sigue escuchando: en Android, mientras el micrófono está abierto el sonido de la radio se apaga
+      if (radio.actual) { terminarDialogo(); subtitular("sistema", ajustes.idioma === "en" ? "Tap my face when you want to talk." : "Tócame la cara cuando quieras hablar."); }
+      return true; } },
   { re: /\b(recuerda esto|recuerda que|acuerdate de que|guarda esta conversacion|memoriza|apunta en tu memoria|remember (this|that))\b/, f: async (t, original) => {
       await memorizar(original); return true; } },
   { re: /^(que hora es|dime la hora|what time is it)\??$/, f: async () => {
@@ -938,7 +1004,8 @@ async function procesar(original) {
   anotar("yo", original);
   const t = sinTildes(original);
   if (guion) { await respuestaGuion(original); return; }
-  for (const o of ORDENES) { if (o.re.test(t)) { try { await o.f(t, original); } catch (e) { anotar("sistema", e.message); } return; } }
+  if (alarmaSonando && await respuestaAlarma(t)) return;          // con una alarma sonando, «para» / «cinco minutos más»
+  for (const o of ORDENES) { if ((!o.si || o.si()) && o.re.test(t)) { let r; try { r = await o.f(t, original); } catch (e) { anotar("sistema", e.message); } if (r === false) continue; return; } }
   await conversar(original);
 }
 async function enviarTexto(t) { if (guion) { await respuestaGuion(t); return; } await procesar(t); }
@@ -1212,10 +1279,10 @@ $("mArchivo").addEventListener("change", async () => {
 // =====================================================================
 // 8. CÁMARA: «¿qué ves?»
 // =====================================================================
-async function hacerFoto() {
+async function hacerFoto(camara) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("Este navegador no puede usar la cámara.");
   let flujo;
-  try { flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: ajustes.camara, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }); }
+  try { flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: camara || ajustes.camara, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false }); }
   catch (e) { throw new Error(e.name === "NotAllowedError" ? "No tengo permiso para la cámara. Actívalo en los permisos del sitio." : "No puedo abrir la cámara (" + e.name + ")."); }
   const v = $("video");
   try {
@@ -1288,6 +1355,8 @@ async function ponerRadio(id) {
       else throw err;
     }
     radio.actual = e.nombre; radio.id = e.id; guardado.poner("ultimaRadio", e.id);
+    radioBajada = false; fallosReanudar = 0; bajarRadio(false);   // volumen según lo que esté pasando ahora
+    pararEscuchaNombre();
     texto($("rEstado"), "Sonando: " + e.nombre);
     if ("mediaSession" in navigator) {
       try {
@@ -1306,15 +1375,37 @@ async function ponerRadio(id) {
   }
   pintarRadio(); pintarDatos();
 }
-function pararRadio() { const a = $("radio"); a.pause(); a.removeAttribute("src"); a.load(); radio.actual = ""; radio.id = ""; texto($("rEstado"), "Parada."); pintarRadio(); pintarDatos(); }
+function pararRadio() { const a = $("radio"); radio.actual = ""; radio.id = ""; radioBajada = false; pausaPorMicro = false; a.pause(); a.removeAttribute("src"); a.load(); texto($("rEstado"), "Parada."); pintarRadio(); pintarDatos(); }
 let radioBajada = false;
 function bajarRadio(bajar) {
   const a = $("radio"); if (!radio.actual) return;
-  const quiero = bajar || hablando || escuchando;
+  const quiero = bajar || hablando || escuchando || !!alarmaSonando;   // también mientras suena una alarma
   if (quiero === radioBajada) return;
   radioBajada = quiero; a.volume = quiero ? Math.min(0.12, ajustes.volumen) : ajustes.volumen;
 }
-$("radio").addEventListener("error", () => { if (radio.actual) { texto($("rEstado"), "Se ha cortado " + radio.actual + "."); radio.actual = ""; pintarRadio(); pintarDatos(); } });
+// Android pausa la radio mientras el micrófono está abierto (y a veces mientras habla otra cosa).
+// Cuando nadie lo usa, si la radio sigue puesta pero pausada, se vuelve a poner.
+// Solo se reanuda si la pausó el micrófono de AranKo (no otra app: WhatsApp, YouTube, una llamada…)
+// y la app está en pantalla. Si falla 3 veces seguidas, se da la emisora por caída.
+let ultimoMicro = 0, pausaPorMicro = false, fallosReanudar = 0;
+$("radio").addEventListener("pause", () => { pausaPorMicro = !!radio.actual && (escuchando || nombreActivo || Date.now() - ultimoMicro < 1500); });
+$("radio").addEventListener("playing", () => { pausaPorMicro = false; fallosReanudar = 0; });
+function reanudarRadio() {
+  const a = $("radio");
+  if (!radio.actual || !a.paused || !pausaPorMicro || escuchando || nombreActivo || document.visibilityState !== "visible") return;
+  a.play().catch((err) => {
+    if (err && err.name === "AbortError") return;            // la ha interrumpido el micrófono o un cambio de emisora: no es un fallo
+    if (++fallosReanudar >= 3) { pararRadio(); texto($("rEstado"), "La emisora no responde. Vuelve a ponerla."); subtitular("sistema", "La radio no responde."); }
+  });
+}
+function radioCortada() {
+  if (!radio.actual) return;
+  texto($("rEstado"), "Se ha cortado " + radio.actual + ".");
+  radio.actual = ""; radioBajada = false; pausaPorMicro = false; pintarRadio(); pintarDatos();
+}
+$("radio").addEventListener("ended", radioCortada);
+setInterval(reanudarRadio, 2000);
+$("radio").addEventListener("error", radioCortada);
 function pintarRadio() {
   const cont = $("rLista"); cont.innerHTML = "";
   for (const e of EMISORAS) {
@@ -1440,8 +1531,12 @@ async function terminarGuion(cortado) {
 // 11. ESCUCHAR EL NOMBRE «ARANKO» (experimental)
 // =====================================================================
 let recoNombre = null, nombreActivo = false;
+// La radio cuenta como puesta mientras tú no la quites, aunque Android la haya pausado un momento:
+// si no, al abrirse el micrófono Android la pausa, parece «apagada» y el micrófono vuelve a abrirse sin fin.
+function radioSonando() { return !!radio.actual; }
 function revisarEscuchaNombre() {
   if (!ajustes.oirNombre || !Reconocedor || ocupado() || document.visibilityState !== "visible" || nombreActivo) return;
+  if (radioSonando()) return;                                        // con la radio puesta no escucha «AranKo» (el micrófono la silenciaría)
   nombreActivo = true;
   recoNombre = new Reconocedor();
   recoNombre.lang = "es-ES"; recoNombre.continuous = true; recoNombre.interimResults = true;
@@ -1452,7 +1547,7 @@ function revisarEscuchaNombre() {
     }
   };
   recoNombre.onerror = (e) => { if (e.error === "not-allowed") { fijar("oirNombre", false); anotar("sistema", "Sin permiso de micrófono: desactivo «Escuchar mi nombre»."); } };
-  recoNombre.onend = () => { nombreActivo = false; recoNombre = null; setTimeout(revisarEscuchaNombre, 400); };
+  recoNombre.onend = () => { nombreActivo = false; recoNombre = null; if (!radioSonando()) setTimeout(revisarEscuchaNombre, 400); };
   try { recoNombre.start(); } catch (e) { nombreActivo = false; recoNombre = null; }
 }
 function pararEscuchaNombre() {
@@ -1471,6 +1566,7 @@ $("pantalla").addEventListener("pointerup", (e) => {
   const dx = e.clientX - toqueIni.x, dy = e.clientY - toqueIni.y, dt = Date.now() - toqueIni.t;
   toqueIni = null;
   if (dy < -60 && Math.abs(dx) < Math.abs(dy) && dt < 900) { mostrarBarra(); return; }          // deslizar hacia arriba
+  if (alarmaSonando) { pararAlarma(); return; }                                                 // un toque apaga la alarma
   if (dy > 60 && Math.abs(dx) < Math.abs(dy)) { ocultarBarra(); return; }                       // deslizar hacia abajo
   if (Math.abs(dx) > 15 || Math.abs(dy) > 15 || dt > 700) return;                              // no es un toque
   if ($("barra").classList.contains("visible")) { ocultarBarra(); return; }
@@ -1538,6 +1634,7 @@ function anotar(quien, t, soloPanel) {
   if ($("p-hablar").classList.contains("abierto")) m.scrollIntoView({ block: "end" });
 }
 $("btnMic").addEventListener("click", async () => {
+  if (alarmaSonando) { pararAlarma(); return; }                          // con una alarma sonando, el micrófono la apaga
   if (escuchando) { pararEscucha(); return; }
   try { const t = await oirUnaVez(); if (t) await enviarTexto(t); } catch (e) { anotar("sistema", e.message); alertaRobot(3000); }
 });
@@ -1998,7 +2095,7 @@ $("sProbarCaras").addEventListener("click", () => {
 let cerrojo = null;
 async function mantenerPantalla() {
   try {
-    if (ajustes.pantalla && "wakeLock" in navigator && document.visibilityState === "visible") { if (!cerrojo) { cerrojo = await navigator.wakeLock.request("screen"); cerrojo.addEventListener("release", () => cerrojo = null); } }
+    if ((ajustes.pantalla || paseo) && "wakeLock" in navigator && document.visibilityState === "visible") { if (!cerrojo) { cerrojo = await navigator.wakeLock.request("screen"); cerrojo.addEventListener("release", () => cerrojo = null); } }
     else if (cerrojo) { await cerrojo.release(); cerrojo = null; }
   } catch (e) { cerrojo = null; }
 }
@@ -2014,6 +2111,510 @@ document.addEventListener("visibilitychange", () => {
     if (!ajustes.modoRobot && modo === "friki") { modo = "normal"; pintarRobot(); }
   }
 });
+
+// =====================================================================
+// 11 b. ALARMAS Y CUENTAS ATRÁS
+// =====================================================================
+// Cada una guarda la hora de fin (no un contador), así no se retrasa si el móvil se duerme.
+// { id, tipo: "alarma" | "cuenta", fin (ms), etiqueta, minutos (cuentas), repeticion (0-3) }
+let alarmas = guardado.leer("alarmas", []);
+if (!Array.isArray(alarmas)) alarmas = [];
+function guardarAlarmas() { guardado.poner("alarmas", alarmas); pintarAlarmas(); pintarAviso(); }
+const REPETICIONES_MAX = 3, MIN_REPETIR = 5, SEG_SONANDO = 60;
+
+// Números dichos con palabras → cifras («diez minutos» → «10 minutos»)
+const NUMEROS = { "veinticinco": 25, "veinticuatro": 24, "veintitres": 23, "veintidos": 22, "veintiuno": 21, "veinte": 20, "diecinueve": 19, "dieciocho": 18,
+  "diecisiete": 17, "dieciseis": 16, "quince": 15, "catorce": 14, "trece": 13, "doce": 12, "once": 11, "diez": 10, "nueve": 9, "ocho": 8, "siete": 7,
+  "seis": 6, "cinco": 5, "cuatro": 4, "tres": 3, "dos": 2, "una": 1, "uno": 1, "un": 1, "treinta": 30, "cuarenta": 40, "cincuenta": 50, "sesenta": 60, "noventa": 90,
+  "twenty": 20, "fifteen": 15, "twelve": 12, "eleven": 11, "ten": 10, "nine": 9, "eight": 8, "seven": 7, "six": 6, "five": 5, "four": 4, "three": 3, "two": 2, "one": 1, "thirty": 30, "forty": 40, "fifty": 50, "an": 1, "a": 1 };
+function numerizar(t) {
+  t = " " + t + " ";
+  t = t.replace(/\b(treinta|cuarenta|cincuenta) y (uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve)\b/g, (m, a, b) => " " + (NUMEROS[a] + NUMEROS[b]) + " ");
+  for (const [p, n] of Object.entries(NUMEROS)) {
+    if (p === "a" || p === "an") { t = t.replace(new RegExp("\\b(an?) (minute|hour|second)s?\\b", "g"), "1 $2"); continue; }
+    if (p === "un" || p === "una" || p === "uno") { t = t.replace(new RegExp("\\b" + p + " (minutos?|horas?|segundos?|hora)\\b", "g"), "1 $1"); if (p === "una") t = t.replace(/\b(a|para) la una\b/g, "$1 la 1"); continue; }
+    t = t.replace(new RegExp("\\b" + p + "\\b", "g"), String(n));
+  }
+  return t.replace(/\s+/g, " ").trim();
+}
+// Duración en milisegundos: «10 minutos», «una hora y media», «media hora», «cuarto de hora», «90 segundos»
+function leerDuracion(t) {
+  t = numerizar(t);
+  let ms = 0, algo = false;
+  let q = t.match(/\b(\d+) cuartos de hora\b/);
+  if (q) { ms += +q[1] * 15 * 60000; algo = true; }
+  else if (/\b(1 )?cuarto de hora\b|\bquarter of an hour\b/.test(t)) { ms += 15 * 60000; algo = true; }
+  let m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:h|horas?|hours?)\b(\s+y\s+(media|cuarto)|\s+and a half)?/);
+  if (m) { ms += parseFloat(m[1].replace(",", ".")) * 3600000; if (m[3] === "media" || /half/.test(m[2] || "")) ms += 30 * 60000; if (m[3] === "cuarto") ms += 15 * 60000; algo = true; }
+  else if (/\bmedia hora\b|\bhalf an hour\b/.test(t)) { ms += 30 * 60000; algo = true; }
+  m = t.match(/(\d+(?:[.,]\d+)?)\s*(?:min|mins|minutos?|minutes?)\b/); if (m) { ms += parseFloat(m[1].replace(",", ".")) * 60000; algo = true; }
+  m = t.match(/(\d+)\s*(?:s|seg|segs|segundos?|seconds?)\b/); if (m) { ms += +m[1] * 1000; algo = true; }
+  if (!algo || ms < 5000 || ms > 24 * 3600000) return null;
+  return Math.round(ms);
+}
+// Hora de una alarma: «a las 7:30», «a las 7 y media», «a las 8 menos cuarto», «a las 7 de la tarde», «at 6:45»
+function leerHora(t) {
+  t = numerizar(t);
+  let m = t.match(/\b(?:a las?|para las?|de las?|at|for)\s+(\d{1,2})(?:\s*[:.h]\s*(\d{2})|\s+(\d{2})(?=\s|$))?(?:\s+y\s+(media|cuarto|\d{1,2}))?(?:\s+menos\s+(cuarto|\d{1,2}))?/);
+  if (!m) m = t.match(/\b(\d{1,2})[:.](\d{2})\b()()()/);
+  if (!m) return null;
+  let h = +m[1], min = m[2] ? +m[2] : m[3] ? +m[3] : 0;                   // «7:30», «7.30» o «7 30»
+  if (m[4]) min = m[4] === "media" ? 30 : m[4] === "cuarto" ? 15 : +m[4];
+  const noche = /\b(de|por) la noche\b/.test(t), tarde = /\b(de|por) la tarde\b|\b(pm|p\.m\.)|in the (afternoon|evening)/.test(t);
+  const madrugada = /\bde la madrugada\b|\b(am|a\.m\.)(?=\s|$)/.test(t), porLaManana = /\b(de|por) la manana\b|in the morning/.test(t);
+  if (m[5]) { h = h - 1; min = 60 - (m[5] === "cuarto" ? 15 : +m[5]); if (h < 0) h = 23; else if (h === 0 && !noche && !madrugada) h = 12; }
+  let fija = false;
+  if (noche && h === 12) { h = 0; fija = true; }
+  else if (noche && h <= 4) fija = true;                                   // «las 2 de la noche» = 2:00
+  else if (noche || tarde) { if (h < 12) h += 12; fija = true; }
+  else if (madrugada) { if (h === 12) h = 0; fija = true; }
+  else if (porLaManana) fija = true;                                       // «12 de la mañana» = mediodía
+  else if (h > 12 || h === 0) fija = true;
+  if (h > 23 || min > 59) return null;
+  const manana = /\b(manana|tomorrow)\b/.test(t.replace(/\b(de|por) la manana\b|in the morning/g, ""));
+  return { h, min, fija, manana };
+}
+// La próxima vez que llega esa hora (si no dices mañana/tarde y es ≤ 12, elige la más cercana: 7 → 7:00 o 19:00)
+function proximaHora({ h, min, fija, manana }) {
+  const ahora = new Date(), c = [];
+  for (const dia of manana ? [1] : [0, 1]) {
+    for (const hh of fija ? [h] : h === 12 ? [12, 0] : [h, h + 12]) {
+      const d = new Date(ahora); d.setDate(d.getDate() + dia); d.setHours(hh, min, 0, 0);
+      if (d.getTime() > ahora.getTime() + 20000) c.push(d.getTime());
+    }
+  }
+  return Math.min(...c);
+}
+function etiquetaDe(original) {
+  const m = original.toLowerCase().match(/\b(?:para|que|to)\s+(?!las?\b|el\b|dentro\b|manana\b|mañana\b|hoy\b|tomorrow\b|\d)(.{2,60})$/);
+  return m ? m[1].replace(/[.!?¿¡]+$/, "").trim() : "";
+}
+function textoDuracion(ms) {
+  const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sg = s % 60, en = ajustes.idioma === "en";
+  const p = [];
+  if (h) p.push(en ? `${h} hour${h > 1 ? "s" : ""}` : `${h} hora${h > 1 ? "s" : ""}`);
+  if (m) p.push(en ? `${m} minute${m > 1 ? "s" : ""}` : `${m} minuto${m > 1 ? "s" : ""}`);
+  if (sg && !h) p.push(en ? `${sg} second${sg > 1 ? "s" : ""}` : `${sg} segundo${sg > 1 ? "s" : ""}`);
+  return p.join(en ? " and " : " y ") || (en ? "less than a second" : "un momento");
+}
+function crearAlarma(fin, etiqueta) {
+  const a = { id: Date.now() + Math.floor(Math.random() * 1000), tipo: "alarma", fin, etiqueta: etiqueta || "", repeticion: 0 };
+  alarmas.push(a); alarmas.sort((x, y) => x.fin - y.fin); guardarAlarmas(); return a;
+}
+function crearCuenta(ms, etiqueta) {
+  const a = { id: Date.now() + Math.floor(Math.random() * 1000), tipo: "cuenta", fin: Date.now() + ms, minutos: Math.round(ms / 60000), duracion: ms, etiqueta: etiqueta || "", repeticion: 0 };
+  alarmas.push(a); alarmas.sort((x, y) => x.fin - y.fin); guardarAlarmas(); return a;
+}
+function diaDe(ms) {
+  const d = new Date(ms), hoy = new Date(), man = new Date(); man.setDate(hoy.getDate() + 1);
+  if (d.toDateString() === hoy.toDateString()) return ajustes.idioma === "en" ? "today" : "hoy";
+  if (d.toDateString() === man.toDateString()) return ajustes.idioma === "en" ? "tomorrow" : "mañana";
+  return d.toLocaleDateString("es-ES", { weekday: "long" });
+}
+
+// --- Sonar ---
+let alarmaSonando = null;   // { a, hasta, bucle }
+let alarmaGain = null;
+function tocarPatronAlarma() {
+  const c = audio(); if (!c) return;
+  if (!alarmaGain) { alarmaGain = c.createGain(); alarmaGain.connect(c.destination); }
+  alarmaGain.gain.value = Math.max(0.1, Math.min(1, ajustes.alarmaVolumen)) * 2.2;
+  const antes = destinoSonido; destinoSonido = alarmaGain;
+  try {
+    const t = c.currentTime + 0.03;
+    for (let i = 0; i < 4; i++) tono(c, t + i * 0.13, "square", 1568, 1568, 0.09, 0.14);
+    tono(c, t + 0.6, "sawtooth", 600, 1800, 0.25, 0.08);
+  } finally { destinoSonido = antes; }
+}
+function callarPatronAlarma() {
+  if (alarmaGain) { try { alarmaGain.gain.setValueAtTime(0, alarmaGain.context.currentTime); alarmaGain.disconnect(); } catch (e) {} alarmaGain = null; }
+}
+async function sonarAlarma(a) {
+  if (alarmaSonando) return;
+  pararTodo(true);
+  alarmaSonando = { a, hasta: Date.now() + SEG_SONANDO * 1000, bucle: null };
+  ultimaActividad = Date.now();
+  mostrarCara("sorprendido", SEG_SONANDO * 1000); alertaRobot(SEG_SONANDO * 1000);
+  $("aParar").style.display = "flex";
+  pintarAviso(); bajarRadio(true);
+  const en = ajustes.idioma === "en";
+  const rep = a.repeticion ? (en ? ` (reminder ${a.repeticion} of ${REPETICIONES_MAX})` : ` (aviso ${a.repeticion} de ${REPETICIONES_MAX})`) : "";
+  const nota = a.etiqueta ? " " + a.etiqueta[0].toUpperCase() + a.etiqueta.slice(1) + "." : "";
+  const frase = a.tipo === "alarma"
+    ? (en ? `Alarm! It's ${horaCorta(new Date())}.` : `¡Alarma! Son las ${horaCorta(new Date())}.`) + nota + rep
+    : (en ? `Time's up! ${textoDuracion(a.duracion || a.minutos * 60000)} have passed.` : `¡Tiempo! Ya han pasado ${textoDuracion(a.duracion || a.minutos * 60000)}.`) + nota + rep;
+  tocarPatronAlarma();
+  alarmaSonando.bucle = setInterval(() => {
+    if (!alarmaSonando) return;
+    if (Date.now() > alarmaSonando.hasta) { alarmaSinRespuesta(); return; }
+    if (!hablando && !escuchando) tocarPatronAlarma();
+  }, 1600);
+  anotar("aranko", frase);
+  await hablar(frase);
+  // Escucha «para» o «cinco minutos más» mientras suena (entre pitidos)
+  let fallos = 0;
+  while (alarmaSonando && alarmaSonando.a.id === a.id && fallos < 3) {
+    await esperar(4000);                                              // primero suena unos segundos seguidos…
+    if (!alarmaSonando || alarmaSonando.a.id !== a.id) break;
+    if (escuchando || dialogo) continue;                              // ya hay otra escucha abierta
+    let t = "";
+    try { t = await oirUnaVez(); } catch (e) { fallos++; await esperar(1500); continue; }
+    if (!alarmaSonando || alarmaSonando.a.id !== a.id) break;
+    if (t) await procesar(t);
+  }
+}
+function terminarSonido() {
+  if (!alarmaSonando) return null;
+  clearInterval(alarmaSonando.bucle); callarPatronAlarma();
+  const a = alarmaSonando.a; alarmaSonando = null;
+  pararEscucha(); bajarRadio(false);
+  $("aParar").style.display = "none"; soltarCara(); robotAlertaHasta = 0;
+  return a;
+}
+function pararAlarma() {
+  const a = terminarSonido(); if (!a) return;
+  pararVoz();
+  alarmas = alarmas.filter(x => x.id !== a.id); guardarAlarmas();
+  subtitular("sistema", ajustes.idioma === "en" ? "Alarm stopped." : "Alarma apagada.");
+}
+function aplazarAlarma(min) {
+  const a = terminarSonido(); if (!a) return;
+  pararVoz();
+  const x = alarmas.find(y => y.id === a.id); if (x) { x.fin = Date.now() + (min || MIN_REPETIR) * 60000; alarmas.sort((p, q) => p.fin - q.fin); guardarAlarmas(); }
+  subtitular("sistema", ajustes.idioma === "en" ? `OK, I'll ring again at ${horaCorta(new Date(Date.now() + (min || MIN_REPETIR) * 60000))}.` : `Vale, vuelvo a sonar a las ${horaCorta(new Date(Date.now() + (min || MIN_REPETIR) * 60000))}.`);
+}
+// Nadie la ha parado en un minuto: repite a los 5 minutos, hasta 3 veces
+function alarmaSinRespuesta() {
+  const a = terminarSonido(); if (!a) return;
+  const x = alarmas.find(y => y.id === a.id); if (!x) return;
+  if (x.repeticion < REPETICIONES_MAX) {
+    x.repeticion++; x.fin = Date.now() + MIN_REPETIR * 60000; alarmas.sort((p, q) => p.fin - q.fin); guardarAlarmas();
+    subtitular("sistema", ajustes.idioma === "en" ? `I'll remind you again in ${MIN_REPETIR} minutes (${x.repeticion}/${REPETICIONES_MAX}).` : `Te vuelvo a avisar en ${MIN_REPETIR} minutos (${x.repeticion} de ${REPETICIONES_MAX}).`);
+  } else {
+    alarmas = alarmas.filter(y => y.id !== a.id); guardarAlarmas();
+    subtitular("sistema", ajustes.idioma === "en" ? "Alarm finished." : "Alarma terminada: no la has parado.");
+  }
+}
+// Lo que dices mientras suena. Devuelve true si ya está resuelto.
+async function respuestaAlarma(t) {
+  const n = numerizar(t);
+  if (/\b(\d+) (minutos? mas|more minutes?)\b|\botros? (\d+) minutos?\b|\b(aplaza|aplazar|aplazala|pospon|posponer|mas tarde|snooze|later)\b/.test(n)) {
+    const m = n.match(/\b(\d+) (?:minutos? mas|more minutes?)\b/) || n.match(/\botros? (\d+) minutos?\b/);
+    aplazarAlarma(m ? Math.max(1, Math.min(60, +m[1])) : MIN_REPETIR); return true;
+  }
+  pararAlarma();
+  if (/\b(todas|todos|all)\b/.test(t)) return false;            // «cancela todas las alarmas»: que siga la orden de cancelar
+  if (/\b(alarmas?|temporizador(es)?|cuentas? atras|alarms?|timers?)\b/.test(t)) return true;   // «para la alarma», «quita la alarma»: ya está
+  return /^(para|parar|apaga|apagala|vale|ya|ok|okay|stop|basta|calla|callate|silencio|estoy despierto|me he despertado|gracias|ya voy|enterado)[ .!]*$/.test(t);
+}
+// Revisión cada segundo
+let avisadasPerdidas = false;
+function revisarAlarmas() {
+  pintarAviso();
+  if (alarmaSonando || !alarmas.length) return;
+  const ahora = Date.now();
+  const vencida = alarmas.find(a => a.fin <= ahora);
+  if (!vencida) return;
+  if (document.visibilityState !== "visible") return;               // con la app escondida no se oye: espera
+  if (ahora - vencida.fin > 2 * 60000) {                             // pasó con la app cerrada o en segundo plano
+    alarmas = alarmas.filter(a => a !== vencida); guardarAlarmas();
+    const en = ajustes.idioma === "en";
+    const que = vencida.tipo === "alarma" ? (en ? `an alarm at ${horaCorta(new Date(vencida.fin))}` : `una alarma a las ${horaCorta(new Date(vencida.fin))}`)
+      : (en ? `a ${textoDuracion(vencida.duracion || vencida.minutos * 60000)} countdown that ended at ${horaCorta(new Date(vencida.fin))}` : `una cuenta atrás de ${textoDuracion(vencida.duracion || vencida.minutos * 60000)} que acabó a las ${horaCorta(new Date(vencida.fin))}`);
+    const frase = (en ? `You had ${que}${vencida.etiqueta ? " (" + vencida.etiqueta + ")" : ""}. It couldn't ring because I was closed or in the background.` : `Tenías ${que}${vencida.etiqueta ? " (" + vencida.etiqueta + ")" : ""}. No ha podido sonar porque estaba cerrado o en segundo plano.`);
+    anotar("sistema", frase); if (!ocupado()) hablar(frase);
+    return;
+  }
+  sonarAlarma(vencida);
+}
+setInterval(revisarAlarmas, 1000);
+
+// Línea bajo la hora: cuenta atrás, próxima alarma y paseo
+function formatoCuenta(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sg = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(sg).padStart(2, "0");
+}
+function pintarAviso() {
+  const el = $("aviso"); if (!el) return;
+  const partes = [];
+  if (alarmaSonando) partes.push(alarmaSonando.a.tipo === "alarma" ? "⏰ ¡ALARMA!" : "⏳ ¡TIEMPO!");
+  else if (alarmas.length) {
+    const a = alarmas[0], ahora = Date.now();
+    let t = a.tipo === "cuenta" || a.repeticion ? "⏳ " + formatoCuenta(a.fin - ahora) : "⏰ " + horaCorta(new Date(a.fin));
+    if (a.tipo === "alarma" && !a.repeticion && new Date(a.fin).toDateString() !== new Date().toDateString()) t += (ajustes.idioma === "en" ? " tmrw" : " mañ.");
+    if (alarmas.length > 1) t += " +" + (alarmas.length - 1);
+    partes.push(t);
+  }
+  if (paseo) partes.push((paseo.volviendo ? "🏠 " + formatoDist(distanciaAlInicio()) : "🚶 " + formatoDist(paseo.dist)));
+  el.textContent = partes.join("   ");
+  el.classList.toggle("sonando", !!alarmaSonando);
+  if (robotVisible() && !alarmaSonando) el.style.fill = (ROBOT[estadoRobot()] || ROBOT.normal).color; else el.style.fill = "";
+}
+function pintarAlarmas() {
+  const cont = $("alLista"); if (!cont) return; cont.innerHTML = "";
+  if (!alarmas.length) { cont.appendChild(crear("div", "tenue", "No hay alarmas ni cuentas atrás.")); return; }
+  for (const a of alarmas) {
+    const f = crear("div", "fila");
+    const izq = crear("div"); izq.style.flex = "1";
+    izq.appendChild(crear("div", "", a.tipo === "alarma" && !a.repeticion ? `⏰ ${horaCorta(new Date(a.fin))} (${diaDe(a.fin)})` : `⏳ ${textoDuracion(a.duracion || a.minutos * 60000)} → ${horaCorta(new Date(a.fin))}`));
+    const extra = [a.etiqueta, a.repeticion ? `aviso ${a.repeticion} de ${REPETICIONES_MAX}` : ""].filter(Boolean).join(" · ");
+    if (extra) izq.appendChild(crear("div", "tenue", extra));
+    const del = crear("button", "boton peq", "✕"); del.setAttribute("aria-label", "Borrar");
+    del.addEventListener("click", () => { if (alarmaSonando && alarmaSonando.a.id === a.id) terminarSonido(); alarmas = alarmas.filter(x => x.id !== a.id); guardarAlarmas(); });
+    f.appendChild(izq); f.appendChild(del); cont.appendChild(f);
+  }
+}
+alAbrir.alarmas = () => { pintarAlarmas(); $("aVol").value = ajustes.alarmaVolumen; $("aParar").style.display = alarmaSonando ? "flex" : "none"; };
+$("aNuevaAlarma").addEventListener("submit", (e) => {
+  e.preventDefault(); const v = $("aHora").value; const m = /^(\d{1,2}):(\d{2})$/.exec(v); if (!m) return;
+  const a = crearAlarma(proximaHora({ h: +m[1], min: +m[2], fija: true }), $("aEtiqueta").value.trim().slice(0, 60));
+  $("aEtiqueta").value = ""; subtitular("sistema", `Alarma puesta a las ${horaCorta(new Date(a.fin))} (${diaDe(a.fin)}).`);
+});
+$("aNuevaCuenta").addEventListener("submit", (e) => {
+  e.preventDefault(); const n = Math.round(Number($("aMinutos").value)); if (!(n >= 1 && n <= 1440)) return;
+  crearCuenta(n * 60000, $("aEtiqueta2").value.trim().slice(0, 60)); $("aMinutos").value = ""; $("aEtiqueta2").value = "";
+  subtitular("sistema", `Cuenta atrás de ${textoDuracion(n * 60000)} en marcha.`);
+});
+$("aVol").addEventListener("change", () => fijar("alarmaVolumen", Number($("aVol").value)));
+$("aProbar").addEventListener("click", () => { desbloquearAudio(); fijar("alarmaVolumen", Number($("aVol").value)); tocarPatronAlarma(); setTimeout(() => { if (!alarmaSonando) callarPatronAlarma(); }, 1500); });
+$("aBtnParar").addEventListener("click", pararAlarma);
+$("aBtnAplazar").addEventListener("click", () => aplazarAlarma(MIN_REPETIR));
+
+// Órdenes de voz de alarmas (se añaden al principio de la lista)
+const ORDENES_ALARMA = [
+  { re: /\b(cancela|cancelar|quita|quitar|borra|borrar|anula|anular|elimina|eliminar|cancel|delete|remove)\b.*\b(alarmas?|cuentas? atras|temporizador(es)?|alarms?|timers?|countdowns?)\b/, f: async (t) => {
+      const tipo = /\b(cuentas? atras|temporizador|timer|countdown)/.test(t) ? "cuenta" : /\b(alarmas?|alarms?)\b/.test(t) ? "alarma" : null;
+      const todas = /\b(todas|todos|all)\b/.test(t) || /\b(alarmas|temporizadores|alarms|timers)\b/.test(t);
+      let de = alarmas.filter(a => !tipo || a.tipo === tipo || (tipo === "cuenta" && a.repeticion));
+      if (!de.length && tipo) de = alarmas.slice();                           // «cancela la alarma» con solo cuentas atrás
+      const hc = leerHora(t);
+      if (hc) { const f = de.filter(a => { const d = new Date(a.fin); return d.getMinutes() === hc.min && (d.getHours() === hc.h || (!hc.fija && d.getHours() === (hc.h + 12) % 24)); }); if (f.length) de = f; }
+      const en = ajustes.idioma === "en";
+      if (!de.length) { await decirYMostrar(en ? "There's nothing to cancel." : "No hay nada que cancelar.", "normal"); return true; }
+      const quitar = todas ? de : [de[0]];
+      if (alarmaSonando && quitar.some(a => a.id === alarmaSonando.a.id)) terminarSonido();
+      alarmas = alarmas.filter(a => !quitar.includes(a)); guardarAlarmas();
+      const q = quitar.length > 1 ? (en ? `${quitar.length} cancelled.` : `Canceladas ${quitar.length}.`)
+        : (quitar[0].tipo === "alarma" ? (en ? `Alarm at ${horaCorta(new Date(quitar[0].fin))} cancelled.` : `Alarma de las ${horaCorta(new Date(quitar[0].fin))} cancelada.`) : (en ? "Countdown cancelled." : "Cuenta atrás cancelada."));
+      await decirYMostrar(q, "contento"); return true; } },
+  { re: /^¿?(cuanto (falta|queda|le queda)( para (la alarma|que suene|el temporizador|la cuenta atras))?)[ ?]*$|\b(que alarmas|mis alarmas|alarmas tengo|alarmas hay|tengo alguna alarma|how long left|my alarms|any alarms)\b/, f: async () => {
+      const en = ajustes.idioma === "en";
+      if (paseo && paseo.volviendo && !alarmas.length) { guiarVuelta(true); return true; }
+      if (!alarmas.length) { await decirYMostrar(en ? "You have no alarms or countdowns." : "No tienes alarmas ni cuentas atrás.", "normal"); return true; }
+      const ahora = Date.now();
+      const d = alarmas.slice(0, 3).map(a => a.tipo === "alarma" && !a.repeticion
+        ? (en ? `alarm at ${horaCorta(new Date(a.fin))} ${diaDe(a.fin)}` : `alarma a las ${horaCorta(new Date(a.fin))} ${diaDe(a.fin)}`)
+        : (en ? `${textoDuracion(a.fin - ahora)} left` : `quedan ${textoDuracion(a.fin - ahora)}`) + (a.etiqueta ? ` (${a.etiqueta})` : ""));
+      await decirYMostrar((en ? "You have: " : "Tienes: ") + d.join("; ") + (alarmas.length > 3 ? (en ? `, and ${alarmas.length - 3} more.` : ` y ${alarmas.length - 3} más.`) : "."), "normal"); return true; } },
+  { re: /\b(despiertame|wake me)\b|\b(pon|ponme|programa|programame|crea|activa|quiero|necesito|set|make)\b.*\b(alarma|despertador|alarm)\b|^(una )?(alarma|alarm)\b|\b(avisame|recuerdame)\b.*\b(a las?|at) \S+/, f: async (t, original) => {
+      const en = ajustes.idioma === "en";
+      const dur = /\b(en|dentro de|in|for)\s+(\d|media|cuarto|half|an?\b)/.test(numerizar(t)) ? leerDuracion(t) : null;
+      if (dur) { const a = crearCuenta(dur, etiquetaDe(original)); await decirYMostrar(en ? `OK, I'll ring at ${horaCorta(new Date(a.fin))}.` : `Vale, sonaré a las ${horaCorta(new Date(a.fin))}.`, "contento"); return true; }
+      const h = leerHora(t);
+      if (h && !h.fija && /\b(despiertame|despertador|wake me)\b/.test(t)) h.fija = true;   // despertar: por la mañana
+      if (h) {
+        const a = crearAlarma(proximaHora(h), etiquetaDe(original));
+        await decirYMostrar(en ? `Alarm set for ${horaCorta(new Date(a.fin))} ${diaDe(a.fin)}.` : `Alarma puesta a las ${horaCorta(new Date(a.fin))}, ${diaDe(a.fin)}.`, "contento"); return true;
+      }
+      const ms = leerDuracion(t);
+      if (ms) { const a = crearCuenta(ms, etiquetaDe(original)); await decirYMostrar(en ? `OK, I'll ring at ${horaCorta(new Date(a.fin))}.` : `Vale, sonaré a las ${horaCorta(new Date(a.fin))}.`, "contento"); return true; }
+      if (!/^(por favor )?(pon|ponme|programa|programame|crea|creame|activa|set|make|una alarma|alarma|alarm|despiertame|wake me)\b/.test(t)) return false;   // no era una orden: que conteste Gemini
+      await decirYMostrar(en ? "At what time? Say for example «alarm at 7:30»." : "¿A qué hora? Dime por ejemplo «alarma a las 7 y media».", "pensando"); return true; } },
+  { re: /\b(cuenta atras|temporizador|timer|countdown|remind me in)\b|\b(avisame|recuerdame)\b.*\b(minutos?|horas?|segundos?|media hora|cuarto de hora)\b|\b(minutos?|horas?)\b.*\b(avisame|recuerdame)\b/, f: async (t, original) => {
+      const en = ajustes.idioma === "en";
+      const ms = leerDuracion(t);
+      if (!ms) { await decirYMostrar(en ? "For how long? Say for example «countdown of 5 minutes»." : "¿De cuánto tiempo? Dime por ejemplo «cuenta atrás de 5 minutos».", "pensando"); return true; }
+      const a = crearCuenta(ms, etiquetaDe(original));
+      await decirYMostrar(en ? `Countdown of ${textoDuracion(ms)} started. I'll ring at ${horaCorta(new Date(a.fin))}.` : `Cuenta atrás de ${textoDuracion(ms)} en marcha. Sonaré a las ${horaCorta(new Date(a.fin))}.`, "contento"); return true; } }
+];
+
+// =====================================================================
+// 11 c. MODO PASEO (móvil en el bolsillo de la camisa, sin carrito)
+// =====================================================================
+// paseo = { inicio, vigia, origen, ultimo, dist, rumbo, precision, objetivo, volviendo, ultimaGuia, ultimaFoto, sinGps }
+const R_TIERRA = 6371000;
+function rad(g) { return g * Math.PI / 180; }
+function distanciaM(a, b) {
+  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R_TIERRA * Math.asin(Math.min(1, Math.sqrt(x)));
+}
+function rumboDe(a, b) {   // grados desde el norte, en el sentido de las agujas del reloj
+  const y = Math.sin(rad(b.lon - a.lon)) * Math.cos(rad(b.lat));
+  const x = Math.cos(rad(a.lat)) * Math.sin(rad(b.lat)) - Math.sin(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(b.lon - a.lon));
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function formatoDist(m) {
+  if (!isFinite(m)) return "?";
+  if (m < 100) return Math.round(m / 5) * 5 + " m";
+  if (m < 1000) return Math.round(m / 10) * 10 + " m";
+  return (m / 1000).toFixed(1).replace(".", ",") + " km";
+}
+function distanciaAlInicio() { return paseo && paseo.origen && paseo.ultimo ? distanciaM(paseo.ultimo, paseo.origen) : NaN; }
+function puntoCardinal(g) {
+  const es = ["norte", "noreste", "este", "sureste", "sur", "suroeste", "oeste", "noroeste"], en = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+  return (ajustes.idioma === "en" ? en : es)[Math.round(((g % 360) + 360) % 360 / 45) % 8];
+}
+// Giro relativo en palabras y grados (mezcla de las dos, como pidió iNK)
+function textoGiro(g) {
+  const en = ajustes.idioma === "en", a = Math.abs(g), lado = g > 0 ? (en ? "right" : "derecha") : (en ? "left" : "izquierda");
+  const grados = Math.round(a / 5) * 5;
+  if (a < 20) return en ? "keep straight on" : "sigue recto";
+  if (a < 60) return en ? `turn slightly ${lado}, about ${grados} degrees` : `gira un poco a la ${lado}, unos ${grados} grados`;
+  if (a < 120) return en ? `turn ${lado}, about ${grados} degrees` : `gira a la ${lado}, unos ${grados} grados`;
+  if (a < 155) return en ? `turn sharply ${lado}, about ${grados} degrees` : `gira mucho a la ${lado}, unos ${grados} grados`;
+  return en ? "turn around" : "date la vuelta";
+}
+let paseo = null;
+function empezarPaseo() {
+  const en = ajustes.idioma === "en";
+  if (paseo) { return decirYMostrar(en ? "We're already out for a walk." : "Ya estamos de paseo.", "contento"); }
+  paseo = { inicio: Date.now(), vigia: null, origen: null, ultimo: null, dist: 0, rumbo: null, precision: null, objetivo: null, volviendo: false, ultimaGuia: 0, ultimaFoto: 0, sinGps: false };
+  if (navigator.geolocation) {
+    paseo.vigia = navigator.geolocation.watchPosition(nuevaPosicion, errorPosicion, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  } else paseo.sinGps = true;
+  mantenerPantalla(); pintarPaseo(); pintarAviso();
+  return decirYMostrar(en ? "Let's go for a walk! I'll give you ideas, but you always watch the way, especially when crossing. Ask me «where do I go?» whenever you want."
+    : "¡Vamos de paseo! Yo te doy ideas, pero mira tú siempre, sobre todo al cruzar. Pregúntame «¿por dónde voy?» cuando quieras.", "contento");
+}
+function errorPosicion(e) {
+  if (!paseo) return;
+  if (e.code === 1) {   // sin permiso
+    paseo.sinGps = true; if (paseo.vigia !== null) { navigator.geolocation.clearWatch(paseo.vigia); paseo.vigia = null; }
+    anotar("sistema", ajustes.idioma === "en" ? "No location permission: I can look with the camera, but I can't measure distances or guide you back." : "Sin permiso de ubicación: puedo mirar con la cámara, pero no medir lo que andas ni guiarte de vuelta. Actívalo en los permisos del sitio.");
+  }
+  pintarPaseo();
+}
+function nuevaPosicion(pos) {
+  if (!paseo) return;
+  const c = pos.coords, p = { lat: c.latitude, lon: c.longitude, t: Date.now() };
+  paseo.precision = c.accuracy; paseo.sinGps = false;
+  if (c.accuracy > 40) { pintarPaseo(); return; }                    // posición poco precisa: no la uso para medir
+  if (!paseo.origen) { paseo.origen = p; paseo.ultimo = p; pintarPaseo(); return; }
+  const d = distanciaM(paseo.ultimo, p);
+  if (d < Math.max(8, c.accuracy * 0.6)) return;                       // el GPS «baila» unos metros: solo cuento pasos claros
+  paseo.rumbo = rumboDe(paseo.ultimo, p);
+  paseo.dist += d; paseo.ultimo = p;
+  pintarPaseo(); pintarAviso();
+  revisarObjetivo(); guiarVuelta(false);
+}
+function revisarObjetivo() {
+  const o = paseo && paseo.objetivo; if (!o) return;
+  if (paseo.dist - o.desde >= Math.max(5, o.metros - 5)) {
+    paseo.objetivo = null;
+    const en = ajustes.idioma === "en";
+    const f = en ? `You've walked about ${formatoDist(o.metros)}. Ask me «where do I go?» for another idea.` : `Ya has andado unos ${formatoDist(o.metros)}. Pregúntame «¿por dónde voy?» si quieres otra idea.`;
+    sonar("bipbip"); anotar("aranko", f); if (!ocupado()) hablar(f);
+  }
+}
+function guiarVuelta(forzar) {
+  if (!paseo || !paseo.volviendo) return;
+  const en = ajustes.idioma === "en";
+  if (!paseo.origen || !paseo.ultimo) { if (forzar) decirYMostrar(en ? "I don't have a GPS position yet. Wait a moment outdoors." : "Todavía no tengo posición GPS. Espera un momento al aire libre.", "pensando"); return; }
+  const d = distanciaAlInicio();
+  if (d < 25) {
+    paseo.volviendo = false; pintarPaseo(); pintarAviso();
+    const f = en ? "You're back at the starting point!" : "¡Ya estás en el punto de salida!";
+    sonar("bipbip"); anotar("aranko", f); hablar(f); mostrarCara("contento", 4000); return;
+  }
+  if (!forzar && Date.now() - paseo.ultimaGuia < 45000) return;
+  if (ocupado() && !forzar) return;
+  paseo.ultimaGuia = Date.now();
+  const haciaInicio = rumboDe(paseo.ultimo, paseo.origen);
+  let f;
+  if (paseo.rumbo === null) f = en ? `The start is about ${formatoDist(d)} away, towards the ${puntoCardinal(haciaInicio)}. Walk a few steps and I'll tell you if you're going the right way.`
+    : `El punto de salida está a unos ${formatoDist(d)}, hacia el ${puntoCardinal(haciaInicio)}. Anda unos pasos y te digo si vas bien.`;
+  else {
+    const rel = ((haciaInicio - paseo.rumbo + 540) % 360) - 180;
+    f = Math.abs(rel) < 20 ? (en ? `You're going the right way. About ${formatoDist(d)} to go.` : `Vas bien. Faltan unos ${formatoDist(d)}.`)
+      : (en ? `${textoGiro(rel)[0].toUpperCase() + textoGiro(rel).slice(1)}. The start is about ${formatoDist(d)} away.` : `${textoGiro(rel)[0].toUpperCase() + textoGiro(rel).slice(1)}. El punto de salida está a unos ${formatoDist(d)}.`);
+  }
+  anotar("aranko", f); hablar(f);
+}
+function volverPaseo() {
+  const en = ajustes.idioma === "en";
+  if (!paseo) return decirYMostrar(en ? "We're not on a walk. Say «let's go for a walk»." : "No estamos de paseo. Dime «vamos a dar un paseo».", "normal");
+  if (paseo.sinGps) return decirYMostrar(en ? "Without location I can't guide you back." : "Sin ubicación no puedo guiarte de vuelta.", "triste");
+  paseo.volviendo = true; paseo.objetivo = null; pintarPaseo(); pintarAviso();
+  guiarVuelta(true);
+}
+function terminarPaseo() {
+  const en = ajustes.idioma === "en";
+  if (!paseo) return decirYMostrar(en ? "We're not on a walk." : "No estamos de paseo.", "normal");
+  if (paseo.vigia !== null) navigator.geolocation.clearWatch(paseo.vigia);
+  const min = Math.round((Date.now() - paseo.inicio) / 60000), d = paseo.dist;
+  paseo = null; mantenerPantalla(); pintarPaseo(); pintarAviso();
+  return decirYMostrar(en ? `Walk finished: about ${formatoDist(d)} in ${min} minutes.` : `Paseo terminado: unos ${formatoDist(d)} en ${min} minuto${min === 1 ? "" : "s"}.`, "contento");
+}
+function resumenPaseo() {
+  const en = ajustes.idioma === "en";
+  if (!paseo) return decirYMostrar(en ? "We're not on a walk." : "No estamos de paseo.", "normal");
+  const min = Math.round((Date.now() - paseo.inicio) / 60000), di = distanciaAlInicio();
+  return decirYMostrar((en ? `About ${formatoDist(paseo.dist)} in ${min} minutes.` : `Llevamos unos ${formatoDist(paseo.dist)} en ${min} minuto${min === 1 ? "" : "s"}.`)
+    + (isFinite(di) ? (en ? ` The start is ${formatoDist(di)} away.` : ` El punto de salida está a ${formatoDist(di)}.`) : ""), "contento");
+}
+// «¿Por dónde voy?»: foto + Gemini → propuesta con palabras y cifras aproximadas
+async function mirarPaseo(pregunta) {
+  const en = ajustes.idioma === "en";
+  if (!paseo) await empezarPaseo();
+  if (pensandoAhora) return;
+  if (Date.now() - paseo.ultimaFoto < 8000) { subtitular("sistema", en ? "Wait a few seconds…" : "Espera unos segundos…"); return; }
+  paseo.ultimaFoto = Date.now();
+  subtitular("sistema", en ? "Looking…" : "Mirando…");
+  let foto;
+  try { foto = await hacerFoto("environment"); }
+  catch (e) { anotar("sistema", e.message); mostrarCara("triste", 4000); alertaRobot(3000); return; }
+  pensandoAhora = true; mostrarCara("pensando");
+  try {
+    const min = Math.round((Date.now() - paseo.inicio) / 60000), di = distanciaAlInicio();
+    const ctx = `Hora: ${horaCorta(new Date())}. Paseo: ${min} min, unos ${Math.round(paseo.dist)} m andados.` +
+      (paseo.rumbo !== null ? ` Camina hacia el ${puntoCardinal(paseo.rumbo)}.` : "") +
+      (isFinite(di) ? ` Punto de salida a ${Math.round(di)} m.` : " Sin GPS.") +
+      (estadoTiempo.actual ? ` Tiempo: ${Math.round(estadoTiempo.actual.temperature_2m)} °C, ${descTiempo(estadoTiempo.actual.weather_code)}.` : "");
+    const sis = (en
+      ? `You are AranKo, riding in the shirt pocket of Iñaki during a walk. He sends you a photo of what is in front of him (it may be tilted or partly covered). In American English, B1 level: describe in one sentence what you see that helps him find his way, and suggest a nearby pleasant or interesting place to head to. Mix natural words with an approximate number, for example «Keep straight on about 30 meters to the bench, then turn slightly right, about 30 degrees». Distances and angles estimated from a photo are approximate: say «about». SAFETY: never tell him to cross a street, road, rail track or crosswalk, or to move towards traffic, works, steps without a railing, water or drops; if going on means crossing, tell him to look himself and cross only at a crosswalk with the light. If the photo is not clear (dark, covered, blurry) say so and do not suggest moving. Do not describe people or read number plates. At most 3 sentences, no lists, no emojis. In «metros» put the distance you suggest walking (0 if none) and in «giro» the turn before walking in degrees (positive right, negative left, 0 straight).`
+      : `Eres AranKo y vas en el bolsillo de la camisa de Iñaki durante un paseo a pie. Te manda una foto de lo que tiene delante (puede salir torcida o tapada en parte). En español de España: describe en una frase lo que ves que le sirva para orientarse y propón un sitio cercano agradable o interesante hacia donde ir. Da la indicación mezclando palabras naturales y una cifra aproximada, por ejemplo «Sigue recto unos 30 metros hasta el banco y luego gira un poco a la derecha, unos 30 grados». Las distancias y los ángulos que calculas con una foto son aproximados: dilo con «unos». SEGURIDAD: nunca le digas que cruce una calle, carretera, vía o paso de peatones, ni que vaya hacia tráfico, obras, escaleras sin barandilla, agua o desniveles; si para seguir hay que cruzar, dile que mire él y cruce solo por un paso de peatones y con el semáforo. Si la foto no se ve clara (oscura, tapada, borrosa), dilo y no propongas moverse: «no lo veo claro, mira tú». No describas a las personas ni leas matrículas. Máximo 3 frases, sin listas ni emojis. En «metros» pon la distancia que propones andar (0 si ninguna) y en «giro» los grados que debe girar antes (positivo derecha, negativo izquierda, 0 recto).`)
+      + (modo === "friki" || ajustes.modoRobot ? (en ? ` Talk like a sci-fi robot and call him «${tratoActual()}».` : ` Habla como un robot de ciencia ficción y llámale «${tratoActual()}».`) : "");
+    const r = await llamarGemini({
+      systemInstruction: { parts: [{ text: sis }] },
+      contents: [{ role: "user", parts: [{ text: `[Contexto: ${ctx}]\n${pregunta || (en ? "Where do I go?" : "¿Por dónde voy?")}` }, { inlineData: { mimeType: "image/jpeg", data: foto } }] }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: { type: "OBJECT", properties: {
+        cara: { type: "STRING", enum: LISTA_CARAS }, texto: { type: "STRING" }, metros: { type: "INTEGER" }, giro: { type: "INTEGER" } }, required: ["cara", "texto", "metros", "giro"] } }
+    }, 45000);
+    pensandoAhora = false;
+    const metros = Math.max(0, Math.min(2000, Math.round(Number(r.metros) || 0)));
+    if (paseo && metros >= 10 && !paseo.sinGps && paseo.origen) { paseo.objetivo = { metros, desde: paseo.dist }; paseo.volviendo = false; }
+    pintarPaseo(); pintarAviso();
+    await decirYMostrar(String(r.texto || "").trim() || (en ? "I can't see it clearly. You look." : "No lo veo claro, mira tú."), LISTA_CARAS.includes(r.cara) ? r.cara : "normal", 8000);
+  } catch (e) {
+    pensandoAhora = false; anotar("sistema", e.message); sonar("error"); mostrarCara("triste", 5000); alertaRobot(3000);
+  } finally { pensandoAhora = false; }
+}
+function pintarPaseo() {
+  const el = $("pEstado"); if (!el) return;
+  if (!paseo) { texto(el, "No estamos de paseo."); return; }
+  const min = Math.round((Date.now() - paseo.inicio) / 60000), di = distanciaAlInicio();
+  const gps = paseo.sinGps ? "sin GPS" : paseo.precision === null ? "buscando GPS…" : `GPS ±${Math.round(paseo.precision)} m${paseo.precision > 40 ? " (poco preciso)" : ""}`;
+  texto(el, `De paseo: ${min} min · ${formatoDist(paseo.dist)} andados` + (isFinite(di) ? ` · salida a ${formatoDist(di)}` : "") + ` · ${gps}` +
+    (paseo.volviendo ? " · volviendo" : paseo.objetivo ? ` · objetivo: unos ${formatoDist(paseo.objetivo.metros)}` : ""));
+}
+setInterval(() => { if (paseo) { pintarPaseo(); guiarVuelta(false); } }, 15000);
+alAbrir.paseo = pintarPaseo;
+$("pEmpezar").addEventListener("click", () => { desbloquearAudio(); cerrarPaneles(); empezarPaseo(); });
+$("pMirar").addEventListener("click", () => { desbloquearAudio(); cerrarPaneles(); anotar("yo", "¿Por dónde voy?"); mirarPaseo(); });
+$("pVolver").addEventListener("click", () => { desbloquearAudio(); cerrarPaneles(); volverPaseo(); });
+$("pTerminar").addEventListener("click", () => { desbloquearAudio(); cerrarPaneles(); terminarPaseo(); });
+
+const ORDENES_PASEO = [
+  { re: /\b(vamos a (dar un )?pase(o|ar)|modo paseo|vamos de paseo|salgamos a pasear|nos vamos de paseo|let'?s (go for a|take a) walk|walk mode)\b/, f: async () => { await empezarPaseo(); return true; } },
+  { si: () => !!paseo, re: /\b(termina(r)? el paseo|fin del paseo|acaba(r)? el paseo|se acabo el paseo|terminamos el paseo|end (the )?walk|finish (the )?walk)\b/, f: async () => { await terminarPaseo(); return true; } },
+  { si: () => !!paseo, re: /^(vuelve|vuelvete|volvamos|vamos a volver|regresa|regresemos|quiero volver|como vuelvo|llevame|go back|take me back)( a casa| al inicio| al principio| al punto de salida| de vuelta| back| home)?[ .!?]*$/, f: async () => { await volverPaseo(); return true; } },
+  { si: () => !!(paseo && paseo.volviendo), re: /^(para|deja de guiarme|ya esta|stop|stop guiding)[ .!]*$/, f: async () => {
+      paseo.volviendo = false; pintarPaseo(); pintarAviso(); pararVoz(); subtitular("sistema", ajustes.idioma === "en" ? "OK, I stop guiding you." : "Vale, dejo de guiarte."); return true; } },
+  { si: () => !!paseo, re: /\b(cuanto (he|hemos|llevo|llevamos) (andado|caminado)?|cuanto llevamos|cuanto he andado|distancia recorrida|how far)\b/, f: async () => { await resumenPaseo(); return true; } },
+  { si: () => !!paseo, re: /\b(por donde (voy|vamos|sigo|seguimos)|a ?donde (voy|vamos)|que hay por aqui|que ves|propon(me)?|que me propones|hacia donde|mira otra vez|otra foto|where (do|should) (i|we) go|what do you see|look again)\b/, f: async (t, original) => { await mirarPaseo(original); return true; } }
+];
+ORDENES.unshift(...ORDENES_ALARMA, ...ORDENES_PASEO);
 
 // =====================================================================
 // 19. ARRANQUE
