@@ -18,7 +18,7 @@
 
   /* ---------- Cara ---------- */
   #pantalla { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; touch-action:none; user-select:none; -webkit-user-select:none; }
-  #cara { width:100vw; height:100vh; max-width:calc(100vh * 0.75); display:block; }
+  #cara { width:100%; height:100%; display:block; }
   #cara path { transition: fill .35s ease, d .35s ease; }
   #mirada { transition: transform .6s ease; }
   .ojo { transform-box: fill-box; transform-origin: center; transition: transform .09s ease-in; }
@@ -55,6 +55,28 @@
   /* ---------- Datos bajo la cara ---------- */
   #datos { position:fixed; left:0; right:0; bottom: calc(10px + env(safe-area-inset-bottom));
     display:flex; flex-direction:column; align-items:center; gap:5px; color:#4f7385; font-size:14px; pointer-events:none; letter-spacing:.3px; }
+  #bajoHora { display:grid; grid-template-columns:1fr 1fr; width:100%; max-width:560px; padding:0 14px; color:var(--modo, #9fb8c6);
+    font-size:12.5px; line-height:1.35; transition: transform .6s ease; }
+  #bajoHora > div { min-width:0; padding:0 8px; }
+  #bhIzq { border-right:1px solid var(--modoLinea, #22323d); }
+  #bhDer { text-align:right; }
+  #bajoHora .tit { font-size:10px; font-weight:600; letter-spacing:1px; color:var(--modoTit, #4fb6dc); margin-bottom:2px; }
+  #bajoHora .lin { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #bajoHora .tenue2 { opacity:.6; }
+  #bajoHora.oculto { display:none; }
+  #dFecha { color:var(--modo, #9fb8c6); font-size:13px; text-transform:none; transition: transform .6s ease; }
+  body.angel #datos { --modo:#e9cf86; --modoTit:#f3d27a; --modoLinea:#4a3d1c; }
+  body.robot #datos { --modo:#ffb3ad; --modoTit:#ff6a5f; --modoLinea:#3a1a18; }
+  #aureola { display:none; }
+  #cara.angel #aureola { display:inline; }
+  @keyframes respiraAura { 0%,100% { opacity:.55 } 50% { opacity:1 } }
+  #aureola .brillo { animation: respiraAura 3.5s ease-in-out infinite; }
+  .devHecha { text-decoration: line-through; opacity:.5; transition: opacity .8s ease; }
+  table.op { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  table.op th, table.op td { border-bottom:1px solid var(--linea); padding:6px 4px; text-align:right; }
+  table.op th:first-child, table.op td:first-child { text-align:left; }
+  .seg { display:flex; gap:8px; }
+  .seg button.activo { background:var(--acento); color:#000; border-color:var(--acento); font-weight:600; }
   #dLinea { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; justify-content:center; }
   .hora4 { display:flex; flex-direction:column; align-items:center; font-size:10px; line-height:1; gap:2px; }
   #tHoras .hora4 svg { width:30px; height:30px; }
@@ -130,6 +152,8 @@
   <svg id="cara" viewBox="0 0 240 320" aria-label="Cara de AranKo">
     <rect width="240" height="320" fill="#000"/>
     <g id="mirada">
+      <g id="aureola"><ellipse class="brillo" cx="120" cy="11" rx="66" ry="6.5" fill="none" stroke="#ffd479" stroke-opacity=".25" stroke-width="9"/>
+        <ellipse cx="120" cy="11" rx="62" ry="5" fill="none" stroke="#ffd479" stroke-width="3.5"/></g>
       <g id="ladoI"><path class="ceja" id="cejaI"/><path class="ojo" id="ojoI"/></g>
       <g transform="translate(240,0) scale(-1,1)"><g id="ladoD"><path class="ceja" id="cejaD"/><path class="ojo" id="ojoD"/></g></g>
     </g>
@@ -142,7 +166,7 @@
     <text id="aviso" x="120" y="306" text-anchor="middle"></text>
   </svg>
 </div>
-<div id="datos"><div id="dLinea"></div><div id="dBat"></div></div>
+<div id="datos"><div id="bajoHora"><div id="bhIzq"></div><div id="bhDer"></div></div><div id="dFecha"></div><div id="dLinea"></div><div id="dBat"></div></div>
 <div id="visor"><video id="video" playsinline muted autoplay></video></div>
 <audio id="radio" preload="none"></audio>
 
@@ -157,6 +181,7 @@
   <button id="barCamara"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>¿Qué ves?</button>
   <button data-abre="alarmas"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 5l3-2.5M20 5l-3-2.5"/></svg>Alarmas</button>
   <button data-abre="paseo"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M9 11l3-3 3 3 3 1M12 8l-2 5"/></svg>Paseo</button>
+  <button data-abre="angel"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="4.5" rx="6" ry="2"/><circle cx="12" cy="12" r="4"/><path d="M5 21c1-4 4-5 7-5s6 1 7 5"/></svg>Ángel</button>
   <button data-abre="ajustes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
 </nav>
 
@@ -190,6 +215,29 @@
     <div class="tarjeta"><div class="tenue">Últimas 24 h (dólares)</div><canvas id="bGrafica" width="600" height="180"></canvas><div class="tenue" id="bRango"></div></div>
     <div class="tenue" id="bAct"></div>
     <div class="botones"><button class="boton" id="bRefrescar">Actualizar</button></div>
+    <div class="tarjeta" id="opCalc">
+      <strong>Calcular operación</strong>
+      <div class="seg" style="margin-top:8px"><button class="boton" id="opCorto" type="button">Corto</button><button class="boton" id="opLargo" type="button">Largo</button></div>
+      <label for="opPerdida">Pérdida máxima (USDT)</label>
+      <input id="opPerdida" inputmode="decimal" autocomplete="off">
+      <label for="opCaptura">Captura (mapa de liquidaciones o gráfico)</label>
+      <input id="opCaptura" type="file" accept="image/*">
+      <div class="botones"><button class="boton" id="opLeer" type="button">Leer captura con Gemini</button></div>
+      <div id="opAnalisis" class="tenue" style="margin-top:8px"></div>
+      <label for="opEntrada">Entrada</label><input id="opEntrada" inputmode="decimal" autocomplete="off">
+      <label for="opStop1">Stop opción 1 (ajustado)</label><input id="opStop1" inputmode="decimal" autocomplete="off">
+      <label for="opStop2">Stop opción 2 (amplio)</label><input id="opStop2" inputmode="decimal" autocomplete="off">
+      <label for="opObj1">Objetivo 1</label><input id="opObj1" inputmode="decimal" autocomplete="off">
+      <label for="opObj2">Objetivo 2</label><input id="opObj2" inputmode="decimal" autocomplete="off">
+      <div class="botones"><button class="boton principal" id="opCalcular" type="button">Calcular</button><button class="boton" id="opLimpiar" type="button">Limpiar</button></div>
+      <div id="opError" class="tenue" style="color:#ff8a7a"></div>
+      <div id="opResultado"></div>
+      <div class="tenue">Las cuentas las hace la app con tus fórmulas; Gemini solo propone los niveles al leer la captura. Cada cálculo queda apuntado abajo. La app no opera en ningún exchange.</div>
+    </div>
+    <div class="tarjeta">
+      <strong>Registro de operaciones</strong>
+      <div id="opRegistro"></div>
+    </div>
     <p class="tenue">Datos públicos de CoinGecko. Solo informativos.</p>
   </div>
 </section>
@@ -314,6 +362,34 @@
   </div>
 </section>
 
+<!-- Ángel custodio -->
+<section class="panel" id="p-angel">
+  <div class="cab"><h2>Ángel custodio</h2><button class="cerrar">Cerrar</button></div>
+  <div class="cuerpo">
+    <div class="botones"><button class="boton principal" id="anModo">Activar modo ángel</button></div>
+    <div class="tarjeta">
+      <strong>Hoy</strong> <span class="tenue" id="anFecha"></span>
+      <div id="anPendientes"></div>
+      <div id="anHechas" class="tenue" style="margin-top:8px"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Recordatorio</strong>
+      <div class="fila"><span>Recordarme lo pendiente cada 30 minutos</span><input type="checkbox" id="anRecordar"></div>
+      <div class="fila"><span>Desde las</span><span style="display:flex;gap:6px;align-items:center"><input id="anDesde" type="number" min="0" max="23" style="width:70px"> h hasta las <input id="anHasta" type="number" min="0" max="23" style="width:70px"> h</span></div>
+      <div class="tenue">Recuerda en las horas y medias horas (8:00, 8:30…). No interrumpe si estás hablando con AranKo o suena una alarma; lo intenta otra vez en los 10 minutos siguientes. Solo con la app abierta.</div>
+    </div>
+    <div class="tarjeta">
+      <strong>Mi lista diaria</strong>
+      <div id="anPlantilla"></div>
+      <form id="anNueva" class="botones" autocomplete="off" style="flex-wrap:nowrap">
+        <input id="anTexto" placeholder="Nueva devoción (p. ej. Ángelus)">
+        <button class="boton principal" type="submit">Añadir</button>
+      </form>
+      <div class="tenue">Por voz: «ya he ido a misa», «he rezado el rosario», «ya he saludado a los santos», «¿qué me queda?», «añade el Ángelus a mis devociones». A medianoche la lista empieza de nuevo.</div>
+    </div>
+  </div>
+</section>
+
 <!-- Ajustes -->
 <section class="panel" id="p-ajustes">
   <div class="cab"><h2>Ajustes</h2><button class="cerrar">Cerrar</button></div>
@@ -343,6 +419,10 @@
       <div class="fila"><span>Escuchar mi nombre «AranKo» (experimental, gasta batería; no escucha mientras suena la radio)</span><input type="checkbox" id="sNombre"></div>
       <div class="botones"><button class="boton" id="sProbarRuidos">Probar ruiditos</button><button class="boton" id="sProbarVoces">Probar voces</button></div>
       <div id="sVozEstado" class="tenue"></div>
+    </div>
+    <div class="tarjeta">
+      <strong>Pantalla principal</strong>
+      <div class="fila"><span>Mostrar tareas y agenda debajo de la hora</span><input type="checkbox" id="sBajoHora"></div>
     </div>
     <div class="tarjeta">
       <strong>Modo robot</strong>
@@ -396,16 +476,16 @@
     <div class="tarjeta tenue">
       <strong style="color:var(--texto)">Cómo se usa</strong><br>
       Un toque en la cara: hablar. Dos toques: modo galáctico (con cara de robot). Deslizar hacia arriba: este menú.
-      Mientras habla o escucha, un toque lo para. Por voz: «alarma a las…», «avísame en 10 minutos», «vamos a dar un paseo», «modo robot», «modo normal», «cállate», «ya puedes hablar», «qué hora es», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
+      Mientras habla o escucha, un toque lo para. Por voz: «AranKo» (cara normal), «R2D2» (modo robot), «Ángel» (modo ángel custodio), «calcula un corto», «alarma a las…», «avísame en 10 minutos», «vamos a dar un paseo», «modo robot», «modo normal», «cállate», «ya puedes hablar», «qué hora es», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
     </div>
-    <p class="tenue">AranKo v6.1 (fase 1, sin carrito).</p>
+    <p class="tenue">AranKo v6.2 (fase 1, sin carrito).</p>
   </div>
 </section>
 
 <script>
 "use strict";
 /* =====================================================================
-   AranKo PWA · v6.1 (fase 1, móvil quieto)
+   AranKo PWA · v6.2 (fase 1, móvil quieto)
    Nada de claves dentro del código: la clave de Gemini y el ID de
    cliente de Google se escriben en Ajustes y se guardan en este móvil.
    ===================================================================== */
@@ -445,7 +525,13 @@ const ajustes = {
   campSonido: guardado.leer("campSonido", "ordenador"),
   campRespetar: guardado.leer("campRespetar", true),
   campSilencios: guardado.leer("campSilencios", [{ ini: "15:00", fin: "17:00" }, { ini: "23:00", fin: "09:00" }]),
-  alarmaVolumen: guardado.leer("alarmaVolumen", 0.8)
+  alarmaVolumen: guardado.leer("alarmaVolumen", 0.8),
+  modoAngel: guardado.leer("modoAngel", false),           // cara y voz de ángel custodio
+  bajoHora: guardado.leer("bajoHora", true),              // tareas y agenda debajo de la hora
+  devRecordar: guardado.leer("devRecordar", true),
+  devDesde: guardado.leer("devDesde", 8),
+  devHasta: guardado.leer("devHasta", 22),
+  opPerdida: guardado.leer("opPerdida", 500)
 };
 // v5: el modelo por defecto pasa a ser Flash-Lite (una sola vez; luego respeta lo que elijas en Ajustes)
 if (!guardado.leer("migradoV5", false)) {
@@ -492,14 +578,18 @@ const CARAS = {
   dormido:     { color:"#1d7b98", ceja:"M30,92 C46,70 84,64 108,70 C92,76 66,84 50,104 C44,98 36,95 30,92 Z", ojo:rr(40,150,62,7,3.5) }
 };
 const LISTA_CARAS = Object.keys(CARAS);
+// Modo ángel custodio: los mismos ojos, en tonos dorados y blancos, con aureola
+const COLOR_ANGEL = { normal:"#ffd479", contento:"#ffe08a", triste:"#d9c3a0", enfadado:"#ffb36b", sorprendido:"#fff4c2",
+  sueno:"#c9a85a", enamorado:"#ffc2d6", pensando:"#f6e7b0", dormido:"#9c8248" };
 let caraActual = "";
 function ponerCara(nombre) {
   const c = CARAS[nombre] || CARAS.normal;
   caraActual = CARAS[nombre] ? nombre : "normal";
-  for (const id of ["cejaI","ojoI","cejaD","ojoD"]) $(id).style.fill = c.color;
+  const ang = typeof angelVisible === "function" && angelVisible();
+  for (const id of ["cejaI","ojoI","cejaD","ojoD"]) $(id).style.fill = ang ? (COLOR_ANGEL[caraActual] || "#ffd479") : c.color;
   $("cejaI").setAttribute("d", c.ceja); $("ojoI").setAttribute("d", c.ojo);
   $("cejaD").setAttribute("d", c.cejaD || c.ceja); $("ojoD").setAttribute("d", c.ojoD || c.ojo);
-  $("reloj").setAttribute("fill", caraActual === "dormido" || caraActual === "sueno" ? "#3c6274" : "#5f8fa6");
+  $("reloj").setAttribute("fill", ang ? "#c9a85a" : caraActual === "dormido" || caraActual === "sueno" ? "#3c6274" : "#5f8fa6");
   if (typeof pintarRobot === "function") pintarRobot();
 }
 function parpadear() {
@@ -517,6 +607,8 @@ setInterval(() => {
   const dx = Math.round((Math.random() - 0.5) * 14 * amp), dy = Math.round((Math.random() - 0.5) * 8 * amp);
   const t = !quieto && Math.random() < 0.35 ? "" : `translate(${dx}px, ${dy}px)`;
   $("mirada").style.transform = t; $("robot").style.transform = t; $("robotPuntos").style.transform = t;
+  const t2 = `translate(${Math.round(dx / 2)}px, ${Math.round(dy / 2)}px)`;     // tareas, agenda y fecha también se mueven un poco
+  if ($("bajoHora")) { $("bajoHora").style.transform = t2; $("dFecha").style.transform = t2; }
 }, 3500);
 
 // ---------- Modo robot (diseño B: dos ojos de cámara y barra de barrido) ----------
@@ -588,9 +680,14 @@ function barraRobot(e) {
   }
   return s;
 }
+function angelVisible() { return !!ajustes.modoAngel && !robotVisible(); }
+let angelEraVisible = false;
 function pintarRobot() {
-  const svg = $("cara"), visible = robotVisible();
+  const svg = $("cara"), visible = robotVisible(), ang = angelVisible();
   svg.classList.toggle("robot", visible);
+  svg.classList.toggle("angel", ang);
+  document.body.classList.toggle("robot", visible); document.body.classList.toggle("angel", ang);
+  if (ang !== angelEraVisible) { angelEraVisible = ang; ponerCara(caraActual || "normal"); }   // repinta los colores de los ojos
   if (!visible) { robotEraVisible = false; robotDibujado = ""; return; }
   if (!robotEraVisible) { robotEraVisible = true; robotArranqueHasta = Date.now() + 3300; sonar("zuum"); }
   const est = estadoRobot();
@@ -806,6 +903,7 @@ function locucion(t, idioma, miTurno) {
       const v = vozPara(idioma); if (v) u.voice = v;
       u.rate = idioma === "en" ? 0.95 : 1.02;
       if (robotVisible()) { u.pitch = 0.55; u.rate = idioma === "en" ? 0.9 : 0.95; }   // voz más grave de robot
+      else if (angelVisible()) { u.pitch = 1.12; u.rate = idioma === "en" ? 0.88 : 0.92; }   // voz serena de ángel
       u.onend = fin; u.onerror = fin;
       speechSynthesis.speak(u);
     } catch (e) { fin(); }
@@ -899,6 +997,16 @@ function listaSaludos(m) {
   const pend = tareas.filter(x => !x.hecha).length;
   const temp = estadoTiempo.actual ? Math.round(estadoTiempo.actual.temperature_2m) : null;
   const L = [];
+  if (m !== "friki" && ajustes.modoAngel) {
+    const pd = devPendientes();
+    if (en) L.push(`Peace be with you, ${nombre}. How can I help?`, `Here I am, ${nombre}, by your side.`, `I'm listening, ${nombre}. Tell me calmly.`);
+    else L.push(`Paz y bien, ${nombre}. ¿En qué te acompaño?`, `Aquí estoy, ${nombre}, a tu lado.`, `Te escucho, ${nombre}. Cuéntame con calma.`,
+      `Dios te bendiga, ${nombre}. ¿Qué necesitas?`, `Que el Señor te dé paz, ${nombre}. Dime.`);
+    if (!en && h >= 6 && h < 12) L.push(`Buenos días, ${nombre}. Que tengas un día lleno de paz.`);
+    if (!en && h >= 21) L.push(`Buenas noches, ${nombre}. ¿Cómo ha ido el día?`);
+    if (!en && pd.length) L.push(`Hola, ${nombre}. Hoy aún te queda: ${pd.map(x => x.corto).join(", ")}. ¿En qué te ayudo?`);
+    return L;
+  }
   if (m === "friki") {
     if (en) L.push(`[zuum] Galactic unit AranKo online. [bipbip] What is your command, ${tr}?`, `[bip] Systems ready, ${tr}. [boop] Awaiting orders.`,
       `[chirrido] Transmission received, ${tr}. What do you need?`, `[bipbip] At your service, ${tr}. Tell me.`, `[zuum] Circuits warmed up, ${tr}. Speak.`);
@@ -961,12 +1069,15 @@ function pararTodo(silencioso) {
 
 // Órdenes que se resuelven en el móvil, sin esperar a Gemini
 const ORDENES = [
-  { re: /^(modo robot|activa(r)? (el )?modo robot|pon(te)? (el )?modo robot|cara de robot|robot mode)\b/, f: async () => {
-      fijar("modoRobot", true); modo = "friki"; pintarRobot();
+  { re: /^(modo robot|activa(r)? (el )?modo robot|pon(te)? (el )?modo robot|cara de robot|robot mode|modo r2 ?d2)\b|^(r2 ?d2|r2-d2|erre dos de dos|arturito)[ .!]*$/, f: async () => {
+      fijar("modoAngel", false); fijar("modoRobot", true); modo = "friki"; pintarRobot();
       await decirYMostrar(ajustes.idioma === "en" ? `[zuum] Robot mode activated, ${tratoActual()}. [bipbip]` : `[zuum] Modo robot activado, ${tratoActual()}. [bipbip]`, "contento"); return true; } },
-  { re: /^(modo normal|cara normal|quita(r)? (el )?modo robot|desactiva(r)? (el )?modo robot|normal mode)\b/, f: async () => {
-      fijar("modoRobot", false); modo = "normal"; pintarRobot();
+  { re: /^(modo normal|cara normal|quita(r)? (el )?modo (robot|angel)|desactiva(r)? (el )?modo (robot|angel)|normal mode|modo aranko|aranko[ .!]*$)/, f: async () => {
+      fijar("modoRobot", false); fijar("modoAngel", false); modo = "normal"; pintarRobot();
       await decirYMostrar(ajustes.idioma === "en" ? `Back to normal, ${tratoActual()}.` : `Vuelvo a mi cara de siempre, ${tratoActual()}.`, "contento"); return true; } },
+  { re: /^((activa(r)? |pon(te)? )?(el )?modo angel( custodio| de la guarda)?|angel( custodio| de la guarda)?[ .!]*$|angel mode)/, f: async () => {
+      fijar("modoRobot", false); fijar("modoAngel", true); modo = "normal"; pintarRobot();
+      await decirYMostrar(ajustes.idioma === "en" ? `Guardian angel mode, ${ajustes.nombre}. I'm here with you.` : `Modo ángel custodio, ${ajustes.nombre}. Aquí estoy contigo.`, "contento"); return true; } },
   { re: /^(callate|calla|silencio|cierra el pico|shut up|be quiet|quiet|silence)\b/, f: async () => {
       pararVoz(); fijar("silencio", true); dialogo = false;
       subtitular("sistema", ajustes.idioma === "en" ? "Silent mode. Say «you can talk» or tap me." : "Modo silencio. Dime «ya puedes hablar» o tócame."); return true; } },
@@ -1002,11 +1113,16 @@ const ORDENES = [
 async function procesar(original) {
   ultimaActividad = Date.now();
   anotar("yo", original);
-  const t = sinTildes(original);
+  await procesarTexto(original);
+}
+// paraGemini: si ninguna orden lo coge, lo que se manda a Gemini (la frase entera, cuando esto es solo un trozo sobrante)
+async function procesarTexto(original, paraGemini) {
+  const t = sinTildes(original).replace(/^[¿¡\s]+/, "").replace(/[\s!¡.]+$/, "")   // «¿qué hora es?», «¡para!» por escrito
+    .replace(/^(?:(?:oye|aranko|aranco|arranco|arango|aran ko|aran co),? )+(?=\S)/, "").replace(/^[¿¡\s]+/, "");                          // «oye aranko, qué hora es» → «qué hora es»
   if (guion) { await respuestaGuion(original); return; }
   if (alarmaSonando && await respuestaAlarma(t)) return;          // con una alarma sonando, «para» / «cinco minutos más»
   for (const o of ORDENES) { if ((!o.si || o.si()) && o.re.test(t)) { let r; try { r = await o.f(t, original); } catch (e) { anotar("sistema", e.message); } if (r === false) continue; return; } }
-  await conversar(original);
+  await conversar(paraGemini || original);
 }
 async function enviarTexto(t) { if (guion) { await respuestaGuion(t); return; } await procesar(t); }
 
@@ -1025,6 +1141,7 @@ function instruccion() {
     return `You are AranKo, a small desk robot living in the phone of iNK (Iñaki), a doctor from Spain who is learning American English (B1 level, preparing the B1 Preliminary exam).
 Always answer in American English, B1 level: clear, natural, short (1 to 3 sentences, it is read aloud), no lists, no markdown, no emojis. Address him as «${tr}» now and then.
 If he makes a clear grammar or vocabulary mistake, add at the end a short friendly tip starting with "Tip:".
+${modo !== "friki" && ajustes.modoAngel ? "You are in GUARDIAN ANGEL mode: speak calmly, warmly and serenely, with Catholic sensitivity and without preaching; call him by his name («" + ajustes.nombre + "»). No sound effects." : ""}
 ${modo === "friki" ? "You are in GALACTIC ROBOT mode: talk like a sci-fi robot, epic and funny, and insert 2 to 4 sound effects written exactly as [bip], [bipbip], [boop], [zuum], [clic] or [chirrido]. Call him «" + tr + "» in every answer." : ""}
 Use the context (time, weather, bitcoin, calendar, email, tasks, memories) only when relevant; never invent data. Bitcoin: information only, never investment advice.
 ${tareas}
@@ -1033,6 +1150,7 @@ Choose the face that best fits your answer: ${caras}. The "texto" field must be 
   return `Eres AranKo, un pequeño robot de escritorio que vive en el móvil de iNK (Iñaki), médico.
 Hablas en español de España, cercano y con humor. Respuestas cortas (1 a 3 frases) porque se leen en voz alta: sin listas, sin markdown, sin emojis. Te diriges a él como «${tr}» de vez en cuando.
 ${modo === "friki" ? "Estás en MODO ROBOT GALÁCTICO: hablas como un robot de ciencia ficción, épico y divertido («procesando…», «unidad AranKo informa…»), e intercalas de 2 a 4 efectos de sonido escritos exactamente así: [bip], [bipbip], [boop], [zuum], [clic] o [chirrido]. Le llamas «" + tr + "» en todas las respuestas." : ""}
+${modo !== "friki" && ajustes.modoAngel ? "Estás en MODO ÁNGEL CUSTODIO: hablas con calma, cariño y serenidad, con sensibilidad católica y sin sermonear; le llamas por su nombre («" + ajustes.nombre + "») y puedes animarle a rezar o a acordarse de sus santos amigos cuando venga a cuento. No uses efectos de sonido." : ""}
 Usa el contexto (hora, tiempo, bitcoin, agenda, correo, tareas, recuerdos) solo cuando venga a cuento y no inventes datos. Sobre bitcoin das información, nunca consejos de inversión.
 ${tareas}
 Elige la cara que mejor acompaña tu respuesta: ${caras}.`;
@@ -1172,7 +1290,7 @@ function rellenarModelos(lista) {
 // =====================================================================
 let tareas = guardado.leer("tareas", []);
 let recuerdos = guardado.leer("recuerdos", []);
-function guardarTareas() { if (!guardado.poner("tareas", tareas)) anotar("sistema", "No he podido guardar las tareas (memoria llena)."); pintarTareas(); }
+function guardarTareas() { if (!guardado.poner("tareas", tareas)) anotar("sistema", "No he podido guardar las tareas (memoria llena)."); pintarTareas(); if (typeof pintarBajoHora === "function") pintarBajoHora(); }
 function guardarRecuerdos() { if (!guardado.poner("recuerdos", recuerdos)) anotar("sistema", "No he podido guardar el recuerdo (memoria llena)."); pintarRecuerdos(); }
 function nuevaTarea(t, tema) {
   t = String(t || "").trim(); if (!t) return null;
@@ -1255,7 +1373,7 @@ function pintarRecuerdos() {
 }
 $("mNueva").addEventListener("submit", (e) => { e.preventDefault(); if (nuevaTarea($("mTexto").value, $("mTema").value)) { $("mTexto").value = ""; } });
 $("mExportar").addEventListener("click", () => {
-  const datos = JSON.stringify({ app: "AranKo", version: 4, fecha: new Date().toISOString(), tareas, recuerdos }, null, 2);
+  const datos = JSON.stringify({ app: "AranKo", version: 5, fecha: new Date().toISOString(), tareas, recuerdos, devPlantilla, operaciones }, null, 2);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([datos], { type: "application/json" }));
   a.download = "aranko_copia_" + new Date().toISOString().slice(0, 10) + ".json";
@@ -1271,6 +1389,15 @@ $("mArchivo").addEventListener("change", async () => {
     const limpiaT = d.tareas.filter(x => x && typeof x.texto === "string").map((x, i) => ({ id: Number(x.id) || i + 1, texto: x.texto.slice(0, 200), tema: String(x.tema || "").slice(0, 40), hecha: !!x.hecha, fecha: String(x.fecha || "") }));
     const limpiaR = d.recuerdos.filter(x => x && typeof x.resumen === "string").map(x => ({ id: Number(x.id) || Date.now(), fecha: String(x.fecha || new Date().toISOString()), titulo: String(x.titulo || "").slice(0, 80), resumen: x.resumen.slice(0, 600), palabras: Array.isArray(x.palabras) ? x.palabras.slice(0, 8).map(String) : [] }));
     tareas = limpiaT; recuerdos = limpiaR; guardarTareas(); guardarRecuerdos();
+    if (Array.isArray(d.devPlantilla)) { devPlantilla = d.devPlantilla.filter(x => x && typeof x.texto === "string").map((x, i) => ({ id: Number(x.id) || i + 1, texto: x.texto.slice(0, 80), clave: String(x.clave || "").slice(0, 20) })); limpiarClavesDev(); guardarDev(); }
+    if (Array.isArray(d.operaciones)) {
+      const nums = (v) => (Array.isArray(v) ? v : []).map(Number).filter(n => isFinite(n) && n > 0).slice(0, 2);
+      operaciones = d.operaciones.filter(x => x && Number(x.entrada) > 0).slice(0, 100).map(x => ({ id: Number(x.id) || Date.now(), fecha: String(x.fecha || new Date().toISOString()),
+        dir: x.dir === "largo" ? "largo" : "corto", entrada: Number(x.entrada), perdida: Number(x.perdida) > 0 ? Number(x.perdida) : 500,
+        stops: nums(x.stops), tams: nums(x.tams), capitales: nums(x.capitales), objs: nums(x.objs), ganancias: [], analisis: String(x.analisis || "").slice(0, 600),
+        resultado: RESULTADOS[x.resultado] ? x.resultado : "pendiente" }));
+      guardado.poner("operaciones", operaciones); pintarRegistro();
+    }
     texto($("mEstado"), `Importadas ${tareas.length} tareas y ${recuerdos.length} recuerdos.`);
   } catch (e) { texto($("mEstado"), "No he podido importar: " + e.message); }
   $("mArchivo").value = "";
@@ -1542,13 +1669,26 @@ function revisarEscuchaNombre() {
   recoNombre.lang = "es-ES"; recoNombre.continuous = true; recoNombre.interimResults = true;
   recoNombre.onresult = (e) => {
     for (let i = e.resultIndex; i < e.results.length; i++) {
-      const t = sinTildes(e.results[i][0].transcript);
-      if (/\b(aranko|aranco|aran ko|aran co|arranco|arancos|arango)\b/.test(t)) { pararEscuchaNombre(); empezarDialogo(ajustes.modoRobot ? "friki" : "normal"); return; }
+      const t = sinTildes(e.results[i][0].transcript), junto = t.replace(/[^a-z0-9]/g, "");
+      const m = palabraDeModo(t, junto);
+      if (m) { pararEscuchaNombre(); activarModoPorVoz(m); return; }
     }
   };
   recoNombre.onerror = (e) => { if (e.error === "not-allowed") { fijar("oirNombre", false); anotar("sistema", "Sin permiso de micrófono: desactivo «Escuchar mi nombre»."); } };
   recoNombre.onend = () => { nombreActivo = false; recoNombre = null; if (!radioSonando()) setTimeout(revisarEscuchaNombre, 400); };
   try { recoNombre.start(); } catch (e) { nombreActivo = false; recoNombre = null; }
+}
+// Cada palabra despierta un modo: «AranKo» → normal, «R2D2» → robot, «Ángel» → ángel custodio
+function palabraDeModo(t, junto) {
+  if (/r2d2|r2de2|erredosdedos|rdosddos|erredos?dedos|arturito/.test(junto) || /\br ?2 ?d ?2\b/.test(t)) return "robot";
+  if (/\b(angel|angelito|angel custodio|angel de la guarda)\b/.test(t)) return "angel";
+  if (/\b(aranko|aranco|aran ko|aran co|arranco|arancos|arango)\b/.test(t)) return "normal";
+  return null;
+}
+function activarModoPorVoz(m) {
+  fijar("modoRobot", m === "robot"); fijar("modoAngel", m === "angel");
+  pintarRobot();
+  empezarDialogo(m === "robot" ? "friki" : "normal");
 }
 function pararEscuchaNombre() {
   if (recoNombre) { const r = recoNombre; recoNombre = null; r.onend = () => { nombreActivo = false; }; try { r.abort(); } catch (e) {} }
@@ -1924,10 +2064,14 @@ async function cargarAgenda() {
     estadoAgenda.eventos = (d.items || []).map(ev => {
       const todoDia = !!(ev.start && ev.start.date && !ev.start.dateTime);
       const inicio = todoDia ? new Date(ev.start.date + "T00:00:00") : new Date(ev.start.dateTime);
-      return { titulo: ev.summary || "(sin título)", hora: todoDia ? "todo el día" : horaCorta(inicio), dia: inicio < manana ? "hoy" : "mañana", lugar: ev.location || "" };
+      const e2 = ev.end || {};
+      const finEv = e2.date ? new Date(e2.date + "T00:00:00") : e2.dateTime ? new Date(e2.dateTime) : null;
+      return { titulo: ev.summary || "(sin título)", hora: todoDia ? "todo el día" : horaCorta(inicio), dia: inicio < manana ? "hoy" : "mañana", lugar: ev.location || "", inicio: inicio.getTime(), fin: finEv && !isNaN(finEv) ? finEv.getTime() : null, todoDia };
     });
     texto($("aEstado"), "Actualizado a las " + horaCorta(new Date()));
+    estadoAgenda.cargadaEn = Date.now();
   } catch (e) { texto($("aEstado"), e.message); }
+  if (typeof pintarBajoHora === "function") pintarBajoHora();
   const lista = $("aLista"); lista.innerHTML = "";
   for (const dia of ["hoy", "mañana"]) {
     const t = crear("div", "tarjeta");
@@ -1995,7 +2139,7 @@ function infoClave() {
 }
 function cargarAjustesEnPantalla() {
   $("sClave").value = ajustes.clave; infoClave(); rellenarModelos([]);
-  $("sTrato").value = ajustes.trato; $("sNombreUsu").value = ajustes.nombre;
+  $("sTrato").value = ajustes.trato; $("sNombreUsu").value = ajustes.nombre; $("sBajoHora").checked = ajustes.bajoHora;
   $("sRobot").checked = ajustes.modoRobot; $("sRobotGal").checked = ajustes.robotGalactico;
   $("sCamp").checked = ajustes.campanadas; $("sCampContar").checked = ajustes.campContar; $("sCampCuartos").checked = ajustes.campCuartos;
   $("sCampMedias").checked = ajustes.campMedias; $("sCampMenos").checked = ajustes.campMenosCuarto; $("sCampDecir").checked = ajustes.campDecir;
@@ -2024,7 +2168,8 @@ $("sProbar").addEventListener("click", async () => {
 });
 $("sTrato").addEventListener("change", () => fijar("trato", $("sTrato").value.trim() || "amo Luke"));
 $("sNombreUsu").addEventListener("change", () => fijar("nombre", $("sNombreUsu").value.trim() || "Iñaki"));
-$("sRobot").addEventListener("change", () => { fijar("modoRobot", $("sRobot").checked); if (!ajustes.modoRobot && modo === "friki" && !dialogo) modo = "normal"; pintarRobot(); });
+$("sBajoHora").addEventListener("change", () => { fijar("bajoHora", $("sBajoHora").checked); pintarBajoHora(); });
+$("sRobot").addEventListener("change", () => { fijar("modoRobot", $("sRobot").checked); if (ajustes.modoRobot) fijar("modoAngel", false); if (!ajustes.modoRobot && modo === "friki" && !dialogo) modo = "normal"; pintarRobot(); });
 $("sRobotGal").addEventListener("change", () => { fijar("robotGalactico", $("sRobotGal").checked); pintarRobot(); });
 $("sProbarRobot").addEventListener("click", () => {
   if (demoRobot) return;                                                // ya se está enseñando
@@ -2615,6 +2760,566 @@ const ORDENES_PASEO = [
   { si: () => !!paseo, re: /\b(por donde (voy|vamos|sigo|seguimos)|a ?donde (voy|vamos)|que hay por aqui|que ves|propon(me)?|que me propones|hacia donde|mira otra vez|otra foto|where (do|should) (i|we) go|what do you see|look again)\b/, f: async (t, original) => { await mirarPaseo(original); return true; } }
 ];
 ORDENES.unshift(...ORDENES_ALARMA, ...ORDENES_PASEO);
+
+// =====================================================================
+// 11 d. MODO ÁNGEL CUSTODIO: lista diaria de devociones
+// =====================================================================
+// Plantilla editable (lo que hay que hacer cada día) + lo hecho hoy (se borra a medianoche).
+const DEV_DEF = [
+  { id: 1, texto: "Ir a misa", clave: "misa" },
+  { id: 2, texto: "Rezar", clave: "rezar" },
+  { id: 3, texto: "Rezar el rosario", clave: "rosario" },
+  { id: 4, texto: "Saludar a los santos amigos", clave: "santos" }
+];
+let devPlantilla = guardado.leer("devPlantilla", DEV_DEF);
+if (!Array.isArray(devPlantilla) || !devPlantilla.every(x => x && typeof x.texto === "string")) devPlantilla = DEV_DEF.slice();
+// una clave especial solo vale una vez (la de serie): las añadidas antes con «rosario» quedan como normales
+function limpiarClavesDev() { const vistas = new Set(); devPlantilla.forEach(x => { if (x.clave && vistas.has(x.clave)) x.clave = ""; else if (x.clave) vistas.add(x.clave); }); }
+limpiarClavesDev();
+let devHoy = guardado.leer("devHoy", { fecha: "", hechas: {} });
+const devRecienHechas = {};   // id → momento en que se tachó (se ve tachada unos segundos y luego desaparece)
+const devTemporizadores = {};
+function hoyClave(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function devAlDia() {
+  if (!devHoy || typeof devHoy !== "object" || devHoy.fecha !== hoyClave()) { devHoy = { fecha: hoyClave(), hechas: {} }; guardado.poner("devHoy", devHoy); }
+  if (!devHoy.hechas || typeof devHoy.hechas !== "object") devHoy.hechas = {};
+}
+// Misterios del rosario según el día (Rosarium Virginis Mariae, 2002): gozosos lunes y sábado, dolorosos martes y viernes,
+// gloriosos miércoles y domingo, luminosos jueves.
+function misteriosDeHoy(d) {
+  const n = (d || new Date()).getDay();   // 0 domingo
+  return ["gloriosos", "gozosos", "dolorosos", "gloriosos", "luminosos", "dolorosos", "gozosos"][n];
+}
+function devTexto(x) { return x.clave === "rosario" ? `${x.texto} (misterios ${misteriosDeHoy()})` : x.texto; }
+function devPendientes() {
+  devAlDia();
+  return devPlantilla.filter(x => !devHoy.hechas[x.id]).map(x => ({ ...x, largo: devTexto(x), corto: x.texto.toLowerCase() }));
+}
+function guardarDev() { guardado.poner("devPlantilla", devPlantilla); guardado.poner("devHoy", devHoy); pintarAngel(); pintarBajoHora(); }
+function marcarDev(id, hecha) {
+  devAlDia();
+  clearTimeout(devTemporizadores[id]);
+  if (hecha) { devHoy.hechas[id] = Date.now(); devRecienHechas[id] = Date.now(); devTemporizadores[id] = setTimeout(() => { delete devRecienHechas[id]; delete devTemporizadores[id]; pintarAngel(); pintarBajoHora(); }, 4000); }
+  else { delete devHoy.hechas[id]; delete devRecienHechas[id]; delete devTemporizadores[id]; }
+  guardarDev();
+  if (hecha && !devPendientes().length && devPlantilla.length) {
+    const f = ajustes.idioma === "en" ? `Well done, ${ajustes.nombre}! You've finished everything for today.` : `¡Muy bien, ${ajustes.nombre}! Has terminado todo por hoy. Que Dios te bendiga.`;
+    mostrarCara("contento", 5000); anotar("aranko", f); if (!ocupado()) hablar(f);
+  }
+}
+// Raíces de palabras para reconocer «he rezado el rosario», «ya he ido a misa»…
+// Patrones propios para las devociones de serie (evitan que «he saludado a mi hermano» tache a los santos)
+const DEV_PATRON = {
+  misa: /\b(ido|estado|fui|oido|acabo de ir|acabo de oir) a (la )?misa\b|\b(he )?oido (la )?misa\b|\bvengo de (la )?misa\b|\bmisa (hecha|oida)\b|\b(went to|been to) mass\b/,
+  rosario: /\b(rezado|rece|acabo de rezar|terminado|hecho|acabado) (el |un )?rosario\b|\brosario (hecho|rezado|terminado)\b|\b(prayed|said) the rosary\b/,
+  santos: /\b(saludado|salude|acabo de saludar|acordado|acorde) (a )?(de )?(los |mis |todos los )?(santos|santos amigos)\b|\b(greeted|remembered) the saints\b/,
+  rezar: /\b(he rezado|ya he rezado|ya rece|acabo de rezar|he orado|he hecho (la |mi )?oracion|i (have )?prayed)\b(?! (el |un )?rosario)/
+};
+// Reconocer una devoción añadida por iNK en una frase («he rezado por mamá» ↔ «Rezar por mamá»).
+// El verbo (primera palabra, si es un infinitivo) vale conjugado: «confesado», «me he confesado», «leído»…
+// El resto de palabras importantes tienen que estar completas (singular o plural). «papá» y «Papa» no son lo mismo.
+const VERBO_IRREG = { ver: ["visto", "vi"], hacer: ["hecho", "hice"], ir: ["ido", "fui"], oir: ["oido", "oi"], decir: ["dicho", "dije"],
+  leer: ["leido", "lei"], escribir: ["escrito"], poner: ["puesto", "puse"], volver: ["vuelto"], abrir: ["abierto"], rezar: ["rece"], comulgar: ["comulgue"], dar: ["dado", "di", "dimos"] };
+// sustantivo de devoción → formas de «ya lo he hecho» que no salen de su raíz
+const SUST_PART = { comunion: ["comulgado", "comulgue"], examen: ["examinado"], bendicion: ["bendecido", "bendije"], confesion: ["confesado", "confese"],
+  adoracion: ["adorado"], oracion: ["orado", "rezado"], lectura: ["leido"], misa: ["oido"] };
+const FIN_VERBO = /^(ado|ada|ido|ida|e|o|i|aste|iste|amos|imos)$/;   // formas de algo ya hecho; el infinitivo solo vale tras «acabo de»
+const AMBIGUAS = new Set(["papa", "mama"]);                 // con tilde y sin tilde son palabras distintas
+function palabrasConTilde(t) { return String(t || "").toLowerCase().normalize("NFC").split(/[^a-záéíóúüñ0-9]+/).filter(Boolean); }
+function encajaDevAnadida(x, tokensFrase, sinVerbo) {
+  const pd = palabrasConTilde(x.texto); if (!pd.length) return 0;
+  const fraseST = tokensFrase.map(sinTildes);
+  let necesarias = 0;
+  // 1) el verbo
+  const v0 = sinTildes(pd[0]).replace(/(me|se|nos)$/, "");
+  let resto = pd;
+  if (sinVerbo && /(ar|er|ir)$/.test(v0) && pd.length > 1) resto = pd.slice(1);      // «tacha el ángelus»: basta el nombre
+  else if (/(ar|er|ir)$/.test(v0) && pd[0].length >= 2) {
+    const base = v0.slice(0, -2), irr = VERBO_IRREG[v0] || [];
+    const ok = fraseST.some((w, i) => {
+      if (irr.includes(w)) return true;
+      if (base.length >= 2 && w.startsWith(base)) {
+        const fin = w.slice(base.length);
+        if (/^(ado|ada|ido|ida)$/.test(fin) || (base.length >= 3 && FIN_VERBO.test(fin))) return true;
+      }
+      // infinitivo («acabo de confesarme»): solo justo detrás de «acabo de»
+      return (w === v0 || w === v0 + "me" || w === v0 + "se" || w === v0 + "nos") && fraseST[i - 1] === "de" && fraseST[i - 2] === "acabo";
+    });
+    if (!ok) return 0;
+    necesarias++; resto = pd.slice(1);
+  }
+  // 1 b) si empieza por sustantivo («Visita al Santísimo», «Confesión»), vale también el participio con la misma raíz
+  if (resto === pd && !sinVerbo) {
+    const n0 = sinTildes(pd[0]), formas = (SUST_PART[n0] || []).slice();
+    // raíz exacta + participio: «oración»→«orado», «meditación»→«meditado», «confesión»→«confesado», «visita»→«visitado»
+    if (/cion$/.test(n0) && n0.length > 5) formas.push(n0.slice(0, -4) + "do");
+    else if (/sion$|ion$/.test(n0) && n0.length > 5) { const b = n0.slice(0, -3); formas.push(b + "ado", b + "ido"); }
+    else if (/[aoe]$/.test(n0) && n0.length >= 5) { const b = n0.slice(0, -1); formas.push(b + "ado", b + "ido"); }
+    if (formas.length && fraseST.some(w => formas.includes(w))) { necesarias++; resto = pd.slice(1); }
+    else {
+      // sin su propio verbo, hace falta uno de «hecho» delante del sustantivo: «ya he hecho la visita al Santísimo»
+      const pos = fraseST.findIndex(w => w === n0 || w === n0 + "s" || w === n0 + "es");
+      // el verbo, justo delante (como mucho un artículo o preposición en medio); «ido/oído/asistido» con «a/al» detrás
+      if (pos < 0) return 0;
+      const NEXO = /^(el|la|los|las|a|al|mi|mis|un|una|de|del)$/;
+      let ok = false;
+      for (let j = pos - 1; j >= Math.max(0, pos - 3); j--) {
+        const w = fraseST[j];
+        if (/^(hecho|hecha|terminado|terminada|acabado|acabada|rezado|completado|recibido|cumplido)$/.test(w)) { ok = true; break; }
+        if (/^(ido|oido|asistido)$/.test(w)) { ok = /^(a|al)$/.test(fraseST[j + 1] || ""); break; }
+        if (!NEXO.test(w)) break;
+      }
+      if (!ok) return 0;
+    }
+  }
+  // 2) las demás palabras importantes, completas
+  for (const w of resto) {
+    const ws = sinTildes(w);
+    if (ws.length <= 3 || VACIAS.has(ws)) continue;
+    const ambigua = AMBIGUAS.has(ws);
+    const igual = (f, fst) => ambigua ? (f === w || f === w + "s") : (fst === ws || fst === ws + "s" || fst === ws + "es" || fst + "s" === ws);
+    if (!tokensFrase.some((f, i) => igual(f, fraseST[i]))) return 0;
+    necesarias++;
+  }
+  return necesarias;
+}
+// «tacha el rosario», «desmarca la misa»: la devoción por su nombre, sin verbo
+function devPorNombre(t, original) {
+  const tokens = palabrasConTilde(original || t);
+  let mejor = null, tam = 0;
+  for (const x of devPlantilla) { if (DEV_PATRON[x.clave]) continue; const n = encajaDevAnadida(x, tokens, true); if (n > tam) { mejor = x; tam = n; } }
+  if (mejor) return mejor;
+  const de = (c) => devPlantilla.find(y => y.clave === c);
+  if (/\brosario\b/.test(t)) return de("rosario") || null;
+  if (/\bmisa\b/.test(t)) return de("misa") || null;
+  if (/\bsantos\b/.test(t)) return de("santos") || null;
+  if (/\b(rezar|oracion|rezo)\b/.test(t)) return de("rezar") || null;
+  return null;
+}
+function devPorFrase(t, original) {
+  // 1) devociones añadidas por iNK (antes, para que «he rezado el Ángelus» no tache «Rezar»)
+  const tokens = palabrasConTilde(original || t);
+  let mejor = null, tam = 0;
+  for (const x of devPlantilla) {
+    if (DEV_PATRON[x.clave]) continue;
+    const n = encajaDevAnadida(x, tokens);
+    if (n > tam) { mejor = x; tam = n; }
+  }
+  if (mejor) return mejor;
+  // 2) devociones de serie, con su patrón (el rosario antes que «rezar»)
+  for (const clave of ["rosario", "misa", "santos", "rezar"]) {
+    const x = devPlantilla.find(y => y.clave === clave);
+    if (x && DEV_PATRON[clave].test(t)) return x;
+  }
+  return null;
+}
+function fraseRecordatorio(pd) {
+  const nombre = ajustes.nombre, partes = [];
+  if (ajustes.idioma === "en") {
+    const sinS = pd.filter(x => x.clave !== "santos");
+    if (sinS.length) partes.push(`${nombre}, today you still have: ${sinS.map(x => x.texto.toLowerCase()).join(", ")}.`);
+    if (pd.some(x => x.clave === "santos")) partes.push(`${nombre}, remember to greet all the saints who are our friends and walk with us.`);
+    return partes.join(" ");
+  }
+  const sin = pd.filter(x => x.clave !== "santos");
+  if (sin.length) partes.push(`${nombre}, hoy aún te queda: ${sin.map(x => x.clave === "rosario" ? `rezar el rosario, misterios ${misteriosDeHoy()}` : x.texto.toLowerCase()).join(", ")}.`);
+  if (pd.some(x => x.clave === "santos")) partes.push(`${nombre}, acuérdate de saludar a todos los santos amigos que nos acompañan.`);
+  return partes.join(" ");
+}
+// Recordatorio cada 30 minutos (en punto y y media) entre devDesde y devHasta; reintenta durante 10 minutos si está ocupado
+let ultimoRecordatorio = guardado.leer("ultimoRecordatorio", "");
+function revisarRecordatorioDev() {
+  if (!ajustes.devRecordar) return;
+  const d = new Date(), h = d.getHours(), m = d.getMinutes();
+  const slot = m < 30 ? 0 : 30, desde = Number(ajustes.devDesde), hasta = Number(ajustes.devHasta);
+  if (m - slot > 10) return;                                         // pasados 10 minutos, ya no
+  if (h < desde || h > hasta || (h === hasta && slot === 30)) return;   // de 8:00 a 22:00, ambas incluidas
+  const clave = hoyClave(d) + " " + h + ":" + slot;
+  if (clave === ultimoRecordatorio) return;
+  const pd = devPendientes();
+  if (!pd.length) return;
+  if (document.visibilityState !== "visible" || ocupado() || alarmaSonando) return;
+  ultimoRecordatorio = clave; guardado.poner("ultimoRecordatorio", clave);
+  const f = fraseRecordatorio(pd);
+  sonar("bipbip"); anotar("aranko", f); mostrarCara("contento", 5000);
+  if (ajustes.silencio) subtitular("aranko", f); else hablar(f);
+}
+setInterval(revisarRecordatorioDev, 20000);
+
+function pintarAngel() {
+  if (!$("anPendientes")) return;
+  devAlDia();
+  texto($("anFecha"), "· " + fechaLarga(new Date()) + " · rosario: misterios " + misteriosDeHoy());
+  texto($("anModo"), ajustes.modoAngel ? "Volver a la cara normal" : "Activar modo ángel");
+  const cont = $("anPendientes"); cont.innerHTML = "";
+  const visibles = devPlantilla.filter(x => !devHoy.hechas[x.id] || devRecienHechas[x.id]);
+  if (!visibles.length) cont.appendChild(crear("div", "tenue", devPlantilla.length ? "Todo hecho por hoy. ¡Muy bien!" : "La lista está vacía. Añade algo abajo."));
+  for (const x of visibles) {
+    const f = crear("div", "fila");
+    const cb = crear("input"); cb.type = "checkbox"; cb.checked = !!devHoy.hechas[x.id];
+    cb.addEventListener("change", () => marcarDev(x.id, cb.checked));
+    const t = crear("span", devHoy.hechas[x.id] ? "devHecha" : "", devTexto(x)); t.style.flex = "1";
+    f.append(cb, t); cont.appendChild(f);
+  }
+  const hechas = devPlantilla.filter(x => devHoy.hechas[x.id] && !devRecienHechas[x.id]);
+  const hc = $("anHechas"); hc.innerHTML = "";
+  if (hechas.length) {
+    hc.appendChild(crear("span", "", "Hecho hoy: "));
+    hechas.forEach((x, i) => {
+      const b = crear("button", "boton peq", "↶ " + x.texto); b.title = "Desmarcar"; b.style.margin = "2px";
+      b.addEventListener("click", () => marcarDev(x.id, false)); hc.appendChild(b);
+    });
+  }
+  const pl = $("anPlantilla"); pl.innerHTML = "";
+  devPlantilla.forEach((x, i) => {
+    const f = crear("div", "fila");
+    const t = crear("span", "", x.texto); t.style.flex = "1";
+    const sube = crear("button", "boton peq", "↑"); sube.setAttribute("aria-label", "Subir");
+    sube.addEventListener("click", () => { if (i > 0) { [devPlantilla[i - 1], devPlantilla[i]] = [devPlantilla[i], devPlantilla[i - 1]]; guardarDev(); } });
+    const del = crear("button", "boton peq", "✕"); del.setAttribute("aria-label", "Quitar");
+    del.addEventListener("click", () => { devPlantilla = devPlantilla.filter(y => y !== x); delete devHoy.hechas[x.id]; guardarDev(); });
+    f.append(t, sube, del); pl.appendChild(f);
+  });
+  $("anRecordar").checked = ajustes.devRecordar; $("anDesde").value = ajustes.devDesde; $("anHasta").value = ajustes.devHasta;
+}
+function nuevaDev(t) {
+  t = String(t || "").trim().replace(/[.!?¿¡]+$/, ""); if (!t) return null;
+  const x = { id: devPlantilla.reduce((m, y) => Math.max(m, y.id), 0) + 1, texto: (t[0].toUpperCase() + t.slice(1)).slice(0, 80), clave: "" };   // las claves especiales son solo para las cuatro de serie
+  devPlantilla.push(x); guardarDev(); return x;
+}
+alAbrir.angel = pintarAngel;
+$("anModo").addEventListener("click", () => { desbloquearAudio(); const a = !ajustes.modoAngel; fijar("modoAngel", a); if (a) fijar("modoRobot", false); modo = "normal"; pintarRobot(); pintarAngel(); });
+$("anRecordar").addEventListener("change", () => fijar("devRecordar", $("anRecordar").checked));
+$("anDesde").addEventListener("change", () => { const v = Math.max(0, Math.min(23, Math.round(Number($("anDesde").value) || 0))); fijar("devDesde", v); pintarAngel(); });
+$("anHasta").addEventListener("change", () => { const v = Math.max(0, Math.min(23, Math.round(Number($("anHasta").value) || 0))); fijar("devHasta", v); pintarAngel(); });
+$("anNueva").addEventListener("submit", (e) => { e.preventDefault(); if (nuevaDev($("anTexto").value)) $("anTexto").value = ""; });
+
+const ORDENES_ANGEL = [
+  // La palabra sola de un modo («R2 de 2», «Aranco», «angelito»…) cambia de modo también en mitad del diálogo
+  { re: /^[¿¡]?[a-z0-9 \-]{2,30}[.!?]*$/, f: async (t) => {
+      t = t.replace(/[¿¡.!?,]/g, "").trim().replace(/^(oye|eh) /, "");
+      // solo si la frase es la palabra sola: «aranko pon la cope» o «oye Miguel Ángel» siguen su camino
+      if (!/^(r ?2 ?(d|de) ?2|r2-d2|erre dos de dos|arturito|aranko|aranco|aran ko|aran co|arranco|arango|angel|angelito|angel custodio|angel de la guarda)$/.test(t)) return false;
+      const m = palabraDeModo(t, t.replace(/[^a-z0-9]/g, "")); if (!m) return false;
+      fijar("modoRobot", m === "robot"); fijar("modoAngel", m === "angel"); modo = m === "robot" ? "friki" : "normal"; pintarRobot();
+      const en = ajustes.idioma === "en";
+      const f = m === "robot" ? (en ? `[zuum] Robot mode activated, ${tratoActual()}. [bipbip]` : `[zuum] Modo robot activado, ${tratoActual()}. [bipbip]`)
+        : m === "angel" ? (en ? `Guardian angel mode, ${ajustes.nombre}. I'm here with you.` : `Modo ángel custodio, ${ajustes.nombre}. Aquí estoy contigo.`)
+        : (en ? `Back to normal, ${tratoActual()}.` : `Vuelvo a mi cara de siempre, ${tratoActual()}.`);
+      await decirYMostrar(f, "contento"); return true; } },
+  { re: /^[¿ ]*(y )?que me queda( por rezar)?( hoy)?[ ?]*$|\bque (devociones|oraciones) me quedan\b|\bque me falta por rezar\b|\bque tengo pendiente de rezar\b|^(y )?(cuales son )?mis devociones[ ?]*$|^what('s| is) left( to pray)?[ ?]*$/, f: async () => {
+      const pd = devPendientes(), en = ajustes.idioma === "en";
+      await decirYMostrar(pd.length ? fraseRecordatorio(pd) : (en ? `You've done everything for today, ${ajustes.nombre}.` : `Ya lo has hecho todo por hoy, ${ajustes.nombre}.`), "contento"); return true; } },
+  { re: /\b(anade|apunta|pon)\b.*\b(a|en) (mis|la lista de) devociones\b/, f: async (t, original) => {
+      const m = original.match(/(?:añade|anade|apunta|pon)\s+(?:el |la |los |las )?(.+?)\s+(?:a|en)\s+(?:mis|la lista de)\s+devociones/i);
+      const x = m && nuevaDev(m[1]);
+      await decirYMostrar(x ? `Añadido a tu lista diaria: ${x.texto}.` : "No he entendido qué añadir.", x ? "contento" : "pensando"); return true; } },
+  // Marcar y desmarcar devociones. La frase se mira por trozos («ya he ido a misa pero no he rezado el rosario»):
+  // cada trozo con negación desmarca, con un plan u olvido no hace nada, y si no, tacha. Todo en una sola respuesta.
+  { re: /\b(no (me |lo )?he|desmarca|quita la marca|todavia no (me )?he|aun no (me )?he|ya he|ya me he|me he|nos hemos|he \w+(ado|ido)|he ido|he estado|he rezado|he saludado|he hecho|he oido|oido (la )?misa|ya salude|vengo de|ya fui|ya rece|he terminado|acabo de|me acabo de|tacha|marca|hecho el|hecha la|ya esta (el|la)|i (have )?(prayed|went|greeted|said)|i'?ve (prayed|been|greeted|said)|haven'?t)\b/, f: async (t, original) => {
+      const en = ajustes.idioma === "en"; devAlDia();
+      const orig = String(original || t).toLowerCase();
+      const SEP = /(,|;| y (?:luego |despues )?| pero | ahora | luego | qu[eé] | c[oó]mo )/i;
+      const PLAN = /\b(olvidado|olvide|pensado|pienso|propuesto|tengo que|tienes que|voy a|vamos a|quiero|debo|deberia|hay que|me toca|acordar)\b/;   // planes y olvidos: bloquean siempre
+      // palabras de tiempo: solo bloquean si el trozo no cuenta algo ya hecho («esta noche he rezado» sí tacha)
+      const TIEMPO = /\bmanana\b|\b(luego|mas tarde|esta noche|esta tarde)\b/;
+      const HECHO = /\b(he|hemos|ya he|me he)\s+[a-z]*(ado|ido)\b|\b(he|ya he|me he)\s+(hecho|visto|dicho|puesto|escrito|vuelto)\b|\b(rece|fui|salude|hice)\b/;
+      const enPlan = (x) => PLAN.test(x) || (TIEMPO.test(x) && !HECHO.test(x));
+      const NEG = /\b(no|todavia no|aun no|nunca)\s+(me\s+|lo\s+)?he\b|(^|\s)(no|ni|tampoco)\s+(el|la|los|las|he|me|lo)\b|\bhaven'?t\b|^\s*(y\s+)?(desmarca(me)?|quita(me)? la marca)\b/;
+      const EXPL = /^\s*(y\s+)?(tacha(me)?|marca(me)?|desmarca(me)?|quita(me)? la marca( de)?)\b/;   // solo como orden, al principio del trozo
+      const PART = /\b([a-z]+(ado|ido)|hecho|visto|dicho|puesto|escrito|vuelto|rece|salude|fui)\b/;
+      const COLETILLA = /^\s*¿?\s*(verdad|no|eh|vale)\s*\??\s*$/;
+      const pT = t.split(SEP), pO = orig.split(SEP), mismo = pO.length === pT.length;
+      const trozos = [];   // [sinTildes, original, índice]; los separadores quedan en las posiciones impares
+      for (let i = 0; i < pT.length; i += 2) trozos.push([pT[i], mismo ? pO[i] : pT[i], i]);
+      // pregunta o duda en el propio trozo («¿he rezado el rosario?», «no sé si he ido a misa»), o coletilla detrás («…, ¿verdad?»)
+      const esPregunta = (k, oo) => /[?¿]/.test(oo) || /(^|[\s,])(no s[eé] )?si (ya )?he\b/.test(oo) || /\bhave i\b/.test(oo)
+        || (k + 1 === trozos.length - 1 && COLETILLA.test(trozos[k + 1][1]));   // coletilla solo si cierra la frase
+      const hechos = [], ya = [], desm = [], pend = [], estado = [], vistos = new Set(), sobra = [];
+      let ultimoPart = "";
+      for (let k = 0; k < trozos.length; k++) {
+        let [tt, oo] = trozos[k];
+        if (COLETILLA.test(oo)) continue;
+        const explicita = EXPL.test(tt);
+        // verbo compartido: «he rezado por papá y por los que sufren» → «rezado por los que sufren»
+        if (!explicita && !PART.test(tt) && ultimoPart && !PLAN.test(tt) && !TIEMPO.test(tt)) { tt = ultimoPart + " " + tt; oo = ultimoPart + " " + oo; }
+        const buscar = (a, b) => (explicita ? devPorNombre(a, b) : null) || devPorFrase(a.replace(/\b(no s[eé] si|si ya he|si he)\b/, "he"), b);
+        let x = buscar(tt, oo);
+        // una devoción añadida que lleva «y» o «que» en su texto («Rezar por papá y mamá») ocupa dos trozos
+        const sepSig = k + 1 < trozos.length ? pT[trozos[k][2] + 1] : "";
+        if (k + 1 < trozos.length && /^ (y|qu[eé]) $/i.test(sepSig) && !/^\s*(no|ni|tampoco)\b/.test(trozos[k + 1][0]) && (!x || x.clave)) {
+          const i = trozos[k][2], tt2 = tt + pT[i + 1] + pT[i + 2], oo2 = oo + (mismo ? pO[i + 1] + pO[i + 2] : pT[i + 1] + pT[i + 2]);
+          const x2 = buscar(tt2, oo2);
+          if (x2 && x2 !== x && !x2.clave && x2 !== buscar(trozos[k + 1][0], trozos[k + 1][1])) { x = x2; tt = tt2; oo = oo2; k++; }
+        }
+        const mp = tt.match(PART); if (mp && !/^(he|ya|me)$/.test(mp[1])) ultimoPart = mp[1];
+        if (!x) { if (/[?¿]/.test(trozos[k][1])) sobra.push(trozos[k][1]); continue; }
+        if (vistos.has(x.id)) continue;
+        vistos.add(x.id);
+        if (esPregunta(k, trozos[k][1])) { estado.push(x); continue; }
+        if (NEG.test(tt)) { if (devHoy.hechas[x.id]) { marcarDev(x.id, false); desm.push(x); } else pend.push(x); continue; }
+        if (enPlan(tt)) { vistos.delete(x.id); continue; }
+        if (devHoy.hechas[x.id]) ya.push(x); else { marcarDev(x.id, true); hechos.push(x); }
+      }
+      if (!hechos.length && !ya.length && !desm.length && !pend.length && !estado.length) return false;   // no habla de una devoción
+      const lista = (xs) => xs.map(x => `«${x.texto}»`).join(en ? " and " : " y ");
+      const partes = [];
+      if (hechos.length) partes.push(en ? `Well done, ${ajustes.nombre}! ${lista(hechos)} done.` : `¡Muy bien, ${ajustes.nombre}! Tacho ${lista(hechos)}.`);
+      const pl = (xs) => xs.length > 1;
+      if (ya.length) partes.push(en ? `${lista(ya)} ${pl(ya) ? "were" : "was"} already done today.` : `${lista(ya)} ya ${pl(ya) ? "estaban hechos" : "estaba hecho"} hoy.`);
+      if (desm.length) partes.push(en ? `OK, ${lista(desm)} ${pl(desm) ? "are" : "is"} pending again.` : `Vale, vuelvo a poner ${lista(desm)} como ${pl(desm) ? "pendientes" : "pendiente"}.`);
+      if (pend.length) partes.push(en ? `${lista(pend)} ${pl(pend) ? "are" : "is"} still pending.` : `${lista(pend)} ${pl(pend) ? "siguen pendientes" : "sigue pendiente"}.`);
+      if (hechos.length) { const quedan = devPendientes(); if (quedan.length) partes.push(en ? `Still to do: ${quedan.map(y => y.corto).join(", ")}.` : `Te queda: ${quedan.map(y => y.corto).join(", ")}.`); }
+      estado.forEach(x => partes.push(devHoy.hechas[x.id]
+        ? (en ? `Yes, «${x.texto}» is already done today.` : `Sí, «${x.texto}» ya lo tienes hecho hoy.`)
+        : (en ? `Not yet: «${x.texto}» is pending. If you've done it, tell me «I've…».` : `Todavía no: «${x.texto}» está pendiente. Si ya lo has hecho, dime «ya he…».`)));
+      await decirYMostrar(partes.join(" "), hechos.length ? "contento" : "normal");
+      // otra pregunta en la misma frase («ya he ido a misa, ¿qué hora es?»): se atiende después
+      if (sobra.length) await procesarTexto(sobra.join(" ").trim(), original);
+      return true; } }
+];
+
+// =====================================================================
+// 11 e. PANTALLA: tareas y agenda debajo de la hora, y la fecha
+// =====================================================================
+function fechaLarga(d) {
+  const t = d.toLocaleDateString(ajustes.idioma === "en" ? "en-US" : "es-ES", { weekday: "long", day: "numeric", month: "long" });
+  return t[0].toUpperCase() + t.slice(1);
+}
+function lineaBH(cont, t, clase) { cont.appendChild(crear("div", "lin" + (clase ? " " + clase : ""), t)); }
+function pintarBajoHora() {
+  const bh = $("bajoHora"); if (!bh) return;
+  texto($("dFecha"), ajustes.datos ? fechaLarga(new Date()) : "");
+  bh.classList.toggle("oculto", !ajustes.bajoHora || !ajustes.datos);
+  if (!ajustes.bajoHora || !ajustes.datos) return;
+  const en = ajustes.idioma === "en";
+  // Izquierda: devociones pendientes (✝) y tareas
+  const iz = $("bhIzq"); iz.innerHTML = "";
+  iz.appendChild(crear("div", "tit", en ? "TASKS" : "TAREAS"));
+  const items = devPendientes().map(x => "✝ " + (x.clave === "rosario" ? "Rosario" : x.texto)).concat(tareas.filter(x => !x.hecha).map(x => "• " + x.texto));
+  if (!items.length) lineaBH(iz, en ? "Nothing pending" : "Nada pendiente", "tenue2");
+  items.slice(0, 3).forEach(t => lineaBH(iz, t));
+  if (items.length > 3) lineaBH(iz, (en ? "+" + (items.length - 3) + " more" : "+" + (items.length - 3) + " más"), "tenue2");
+  // Derecha: próximos eventos de la agenda
+  const de = $("bhDer"); de.innerHTML = "";
+  de.appendChild(crear("div", "tit", en ? "CALENDAR" : "AGENDA"));
+  const evs = estadoAgenda.eventos;
+  if (!evs) { lineaBH(de, en ? "Calendar not connected" : "Agenda sin conectar", "tenue2"); return; }
+  const ahora = Date.now(), m0 = new Date(); m0.setHours(0, 0, 0, 0);
+  // hoy/mañana se calculan ahora, no al cargar; con setDate para que el cambio de hora no desfase la medianoche
+  const m1 = new Date(m0); m1.setDate(m1.getDate() + 1); const m2 = new Date(m0); m2.setDate(m2.getDate() + 2);
+  const iniHoy = m0.getTime(), iniMan = m1.getTime(), iniPas = m2.getTime();
+  // un evento que empezó antes de hoy y sigue en curso (vacaciones de varios días) cuenta como de hoy
+  const diaDeEv = (e) => { const i = Math.max(e.inicio, (e.fin && e.fin > iniHoy) ? iniHoy : e.inicio); return i < iniHoy ? "antes" : i < iniMan ? "hoy" : i < iniPas ? "mañana" : "despues"; };
+  const sigue = (e) => e.fin ? e.fin > ahora : (e.todoDia || e.inicio >= ahora - 5 * 60000);
+  const prox = evs.filter(e => { const d = diaDeEv(e); return (d === "hoy" || d === "mañana") && sigue(e); }).sort((a, b) => a.inicio - b.inicio);
+  if (!prox.length) lineaBH(de, en ? "Nothing scheduled" : "Nada en la agenda", "tenue2");
+  prox.slice(0, 3).forEach(e => { const d = diaDeEv(e); lineaBH(de, (d === "mañana" ? (en ? "tmrw " : "mañana ") : "") + (e.todoDia ? (d === "hoy" ? (en ? "Today · " : "Hoy · ") : "· ") : e.hora + " ") + e.titulo); });
+  if (!tokenValido() && estadoAgenda.cargadaEn) lineaBH(de, (en ? "updated " : "actualizado ") + horaCorta(new Date(estadoAgenda.cargadaEn)), "tenue2");
+}
+setInterval(pintarBajoHora, 30000);
+setInterval(() => { if (tokenValido() && document.visibilityState === "visible") cargarAgenda(); }, 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { pintarBajoHora(); if (tokenValido()) cargarAgenda(); } });
+// La cara se encoge para dejar sitio a los datos de abajo
+if (window.ResizeObserver) new ResizeObserver(() => { $("pantalla").style.bottom = `calc(${Math.ceil($("datos").getBoundingClientRect().height + 10)}px + env(safe-area-inset-bottom))`; }).observe($("datos"));
+
+// =====================================================================
+// 11 f. CALCULADORA DE OPERACIÓN BTC (reglas de iNK)
+// =====================================================================
+// Gemini solo lee la captura y propone niveles; las cuentas las hace la app.
+let opDir = "";
+let operaciones = guardado.leer("operaciones", []);
+if (!Array.isArray(operaciones)) operaciones = [];
+let opImagen = null;   // { data, mime } de la captura elegida
+function numeroDe(v) {
+  let t = String(v == null ? "" : v).trim().replace(/\s/g, "").replace(/[$€]|usdt?/gi, "");
+  if (!t) return NaN;
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");          // 46.790 o 46.790,5
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, "");                          // 46,790.5
+  else t = t.replace(",", ".");
+  return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
+}
+// Números con punto de miles siempre (es-ES no agrupa los de 4 cifras)
+function fmtP(n) { const d = Math.min(2, (String(n).split(".")[1] || "").length); return fmt(n, d); }   // precios: con sus decimales
+function fmt(n, dec) {
+  const neg = n < 0; let [e, d] = Math.abs(n).toFixed(dec || 0).split(".");
+  e = e.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return (neg ? "−" : "") + e + (d ? "," + d : "");
+}
+function pct(nivel, entrada) { const p = (nivel / entrada - 1) * 100; return (p > 0 ? "+" : p < 0 ? "−" : "") + Math.abs(p).toFixed(1).replace(".", ",") + " %"; }
+function redTam(t) { return t < 0.1 ? Math.round(t * 1000) / 1000 : Math.round(t * 100) / 100; }
+function fmtTam(t) { return fmt(redTam(t), t < 0.1 ? 3 : 2); }
+function ponDir(d) {
+  opDir = d; $("opCorto").classList.toggle("activo", d === "corto"); $("opLargo").classList.toggle("activo", d === "largo");
+}
+// Cálculo con las fórmulas de iNK (tamaño sin redondear para las cuentas; se redondea solo al mostrar)
+function calcularOp({ dir, entrada, perdida, stops, objs }) {
+  const errores = [], signo = dir === "corto" ? 1 : -1;   // corto: stop por encima, objetivos por debajo
+  if (!(dir === "corto" || dir === "largo")) errores.push("Elige corto o largo.");
+  if (!(entrada > 0)) errores.push("Falta el precio de entrada.");
+  if (!(perdida > 0)) errores.push("La pérdida máxima debe ser mayor que 0.");
+  const opciones = [];
+  stops.forEach((s, i) => {
+    if (!(s > 0)) return;
+    if (entrada > 0 && signo * (s - entrada) <= 0) { errores.push(`El stop ${i + 1} (${fmt(s)}) tiene que estar ${dir === "corto" ? "por encima" : "por debajo"} de la entrada.`); return; }
+    opciones.push({ n: i + 1, stop: s });
+  });
+  const objetivos = [];
+  objs.forEach((o, i) => {
+    if (!(o > 0)) return;
+    if (entrada > 0 && signo * (entrada - o) <= 0) { errores.push(`El objetivo ${i + 1} (${fmt(o)}) tiene que estar ${dir === "corto" ? "por debajo" : "por encima"} de la entrada.`); return; }
+    objetivos.push({ n: i + 1, obj: o });
+  });
+  if (!opciones.length && !errores.length) errores.push("Falta al menos un stop.");
+  if (errores.length) return { errores };
+  for (const op of opciones) {
+    op.dist = Math.abs(op.stop - entrada);
+    op.tam = perdida / op.dist;
+    op.capital = Math.round(op.tam * entrada / 100) * 100;
+    op.ganancias = objetivos.map(o => Math.round(op.tam * Math.abs(o.obj - entrada) / 10) * 10);
+  }
+  const avisos = [`Para cubrir comisiones y deslizamiento del stop, conviene calcular con ${fmt(Math.round(perdida * 0.94 / 10) * 10)} en vez de ${fmt(perdida)}.`];
+  const o1 = opciones[0];
+  if (o1 && o1.dist / entrada < 0.005) avisos.push("El stop ajustado está muy cerca (menos de 0,5 %): salta fácil con la volatilidad del momento.");
+  return { dir, entrada, perdida, opciones, objetivos, avisos };
+}
+function pintarOp(r, analisis) {
+  const cont = $("opResultado"); cont.innerHTML = "";
+  if (analisis) cont.appendChild(crear("div", "", analisis));
+  const tabla = crear("table", "op"), cab = crear("tr");
+  cab.appendChild(crear("th", "", ""));
+  r.opciones.forEach(o => cab.appendChild(crear("th", "", `Opción ${o.n} (stop ${o.n === 1 ? "ajustado" : "amplio"})`)));
+  tabla.appendChild(cab);
+  const fila = (nombre, celdas) => { const tr = crear("tr"); tr.appendChild(crear("td", "", nombre)); celdas.forEach(c => tr.appendChild(crear("td", "", c))); tabla.appendChild(tr); };
+  fila("Entrada", r.opciones.map(() => fmtP(r.entrada)));
+  fila("Stop", r.opciones.map(o => `${fmtP(o.stop)} (${pct(o.stop, r.entrada)})`));
+  fila(`Tamaño para perder ${fmt(r.perdida)}`, r.opciones.map(o => fmtTam(o.tam) + " BTC"));
+  fila("Capital de entrada", r.opciones.map(o => "≈ " + fmt(o.capital) + " USDT"));
+  r.objetivos.forEach((ob, j) => fila(`Objetivo ${ob.n}: ${fmtP(ob.obj)} (${pct(ob.obj, r.entrada)})`, r.opciones.map(o => "+" + fmt(o.ganancias[j]))));
+  cont.appendChild(tabla);
+  r.avisos.slice(0, 2).forEach(a => cont.appendChild(crear("div", "tenue", "Aviso: " + a)));
+  const fin = crear("div", "", "No es asesoramiento financiero."); fin.style.marginTop = "6px"; cont.appendChild(fin);
+}
+function resumenHablado(r) {
+  const o = r.opciones[0], d = r.dir === "corto" ? "Corto" : "Largo";
+  let f = `${d} desde ${fmtP(r.entrada)}. Con el stop ${r.opciones.length > 1 ? "ajustado " : ""}en ${fmtP(o.stop)}, ${fmtTam(o.tam)} BTC, unos ${fmt(o.capital)} dólares`;
+  if (r.objetivos.length) f += `; ganarías ${r.objetivos.map((ob, j) => fmt(o.ganancias[j]) + (j === 0 ? " en el primer objetivo" : " en el segundo")).join(" y ")}`;
+  return f + ". No es asesoramiento financiero.";
+}
+function leerCampos() {
+  return { dir: opDir, entrada: numeroDe($("opEntrada").value), perdida: numeroDe($("opPerdida").value),
+    stops: [numeroDe($("opStop1").value), numeroDe($("opStop2").value)], objs: [numeroDe($("opObj1").value), numeroDe($("opObj2").value)] };
+}
+function hacerCalculo(hablarlo) {
+  texto($("opError"), "");
+  const c = leerCampos();
+  if (!(c.entrada > 0) && estadoBtc.usd) { c.entrada = Math.round(estadoBtc.usd); $("opEntrada").value = fmt(c.entrada); }
+  if (c.perdida > 0) fijar("opPerdida", c.perdida);
+  const r = calcularOp(c);
+  if (r.errores) { texto($("opError"), r.errores.join(" ")); $("opResultado").innerHTML = ""; return null; }
+  const analisis = $("opAnalisis").textContent.trim();
+  pintarOp(r, "");
+  // Queda apuntada en el registro
+  operaciones.unshift({ id: Date.now(), fecha: new Date().toISOString(), dir: r.dir, entrada: r.entrada, perdida: r.perdida,
+    stops: r.opciones.map(o => o.stop), tams: r.opciones.map(o => redTam(o.tam)), capitales: r.opciones.map(o => o.capital),
+    objs: r.objetivos.map(o => o.obj), ganancias: r.opciones.map(o => o.ganancias), analisis: analisis.slice(0, 600), resultado: "pendiente" });
+  operaciones = operaciones.slice(0, 100);
+  guardado.poner("operaciones", operaciones); pintarRegistro();
+  const f = resumenHablado(r);
+  anotar("aranko", f);
+  if (hablarlo !== false) hablar(f);
+  return r;
+}
+const RESULTADOS = { pendiente: "Pendiente", obj1: "Objetivo 1", obj2: "Objetivo 2", stop: "Stop", mano: "Cerrada a mano", no: "No la hice" };
+function pintarRegistro() {
+  const cont = $("opRegistro"); if (!cont) return; cont.innerHTML = "";
+  if (!operaciones.length) { cont.appendChild(crear("div", "tenue", "Todavía no hay operaciones calculadas.")); return; }
+  for (const o of operaciones) {
+    const f = crear("div", "fila"); f.style.flexWrap = "wrap";
+    const d = new Date(o.fecha);
+    const izq = crear("div"); izq.style.flex = "1 1 100%";
+    izq.appendChild(crear("div", "", `${d.toLocaleDateString("es-ES", { day: "2-digit", month: "2-digit" })} ${horaCorta(d)} · ${o.dir === "corto" ? "Corto" : "Largo"} ${fmtP(o.entrada)}`));
+    izq.appendChild(crear("div", "tenue", `SL ${o.stops.map(x => fmtP(x)).join(" / ")} · TP ${o.objs.length ? o.objs.map(x => fmtP(x)).join(" / ") : "—"} · ${o.tams.map(t => fmt(t, t < 0.1 ? 3 : 2)).join(" / ")} BTC · riesgo ${fmt(o.perdida)}`));
+    const sel = crear("select"); sel.style.width = "auto";
+    for (const [k, v] of Object.entries(RESULTADOS)) { const op = crear("option", "", v); op.value = k; sel.appendChild(op); }
+    sel.value = o.resultado || "pendiente";
+    sel.addEventListener("change", () => { o.resultado = sel.value; guardado.poner("operaciones", operaciones); });
+    const del = crear("button", "boton peq", "✕"); del.setAttribute("aria-label", "Borrar");
+    del.addEventListener("click", () => { operaciones = operaciones.filter(y => y !== o); guardado.poner("operaciones", operaciones); pintarRegistro(); });
+    f.append(izq, sel, del); cont.appendChild(f);
+  }
+}
+// Lee la captura con Gemini siguiendo las reglas de iNK
+async function reducirImagen(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("No puedo abrir esa imagen.")); i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.88).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+async function leerCaptura() {
+  texto($("opError"), "");
+  const f = $("opCaptura").files[0];
+  if (!f) { texto($("opError"), "Elige primero una captura."); return; }
+  if (!opDir) { texto($("opError"), "¿Corto o largo? Elige uno antes de leer la captura."); return; }
+  texto($("opAnalisis"), "Leyendo la captura…"); mostrarCara("pensando");
+  try {
+    const data = await reducirImagen(f);
+    const entradaDada = numeroDe($("opEntrada").value);
+    const sis = `Eres un asistente que lee capturas de bitcoin (mapa de liquidaciones de bitcoincounterflow en 15 min, 1 h o 4 h, o un gráfico de TradingView) para iNK. La operación es ${opDir.toUpperCase()}.
+Lee la captura y devuelve solo niveles; NO calcules tamaños, capital ni ganancias.
+- precio: el precio actual, que es la etiqueta de color (roja o verde) que lleva la cuenta atrás de la vela (p. ej. «46.760,40 / 42:10»). No lo confundas con la etiqueta gris o blanca del cursor. Si no se lee, pon 0.${entradaDada > 0 ? " (iNK usará como entrada " + entradaDada + ".)" : ""}
+- analisis: 2 a 4 líneas en español con: precio y estructura reciente (de dónde viene, máximos o mínimos nuevos, máximo más bajo o mínimo más alto); liquidez por encima y por debajo con su precio aproximado y color (intensidad de menos a más: azul, cian, verde, amarillo, naranja, rojo; una franja ya atravesada está consumida); el último giro relevante en el lado del stop (el máximo de un rebote si es corto, el mínimo de una caída si es largo). Los precios leídos son aproximados: dilo una vez si hay dudas. No presentes la liquidez como si atrajera al precio (en los estudios de iNK con datos de 2018-2026 no lo hizo).
+- stop1 (ajustado): justo más allá del último giro cercano o del borde de la franja de liquidez más próxima en contra. stop2 (amplio): más allá de la estructura mayor (el giro anterior más lejano o la franja completa). Nunca dentro de una franja de liquidez: al otro lado de su borde con un pequeño margen. Si es corto, los stops van por encima del precio; si es largo, por debajo.
+- objetivo1: el borde (donde empieza) de la primera franja de liquidez en la dirección de la operación, un poco antes del nivel exacto (p. ej. 45.100 mejor que 45.000). objetivo2: dentro de esa franja o en la siguiente más fuerte, también un poco antes.
+- dudas: si algún nivel no se lee bien, dilo aquí; no inventes precios que no se vean. Si no se puede leer un nivel, pon 0.`;
+    const r = await llamarGemini({
+      systemInstruction: { parts: [{ text: sis }] },
+      contents: [{ role: "user", parts: [{ text: "Lee esta captura y dame los niveles." }, { inlineData: { mimeType: "image/jpeg", data } }] }],
+      generationConfig: { responseMimeType: "application/json", responseSchema: { type: "OBJECT", properties: {
+        precio: { type: "NUMBER" }, analisis: { type: "STRING" }, stop1: { type: "NUMBER" }, stop2: { type: "NUMBER" },
+        objetivo1: { type: "NUMBER" }, objetivo2: { type: "NUMBER" }, dudas: { type: "STRING" } }, required: ["precio", "analisis", "stop1", "stop2", "objetivo1", "objetivo2", "dudas"] } }
+    }, 60000);
+    soltarCara();
+    const pon = (id, v) => { const n = Number(v); $(id).value = n > 0 ? fmt(Math.round(n)) : ""; };
+    if (!(entradaDada > 0)) pon("opEntrada", r.precio);
+    pon("opStop1", r.stop1); pon("opStop2", r.stop2); pon("opObj1", r.objetivo1); pon("opObj2", r.objetivo2);
+    texto($("opAnalisis"), String(r.analisis || "").trim() + (r.dudas && String(r.dudas).trim() ? " Dudas: " + String(r.dudas).trim() : ""));
+    hacerCalculo(true);
+  } catch (e) { soltarCara(); texto($("opAnalisis"), ""); texto($("opError"), e.message); }
+}
+alAbrir.btc = (() => { const antes = alAbrir.btc; return () => { if (antes) antes(); if (!$("opPerdida").value) $("opPerdida").value = fmt(ajustes.opPerdida); $("opEntrada").placeholder = estadoBtc.usd ? "Vacío = precio actual (" + fmt(Math.round(estadoBtc.usd)) + ")" : "Precio de entrada"; pintarRegistro(); }; })();
+$("opCorto").addEventListener("click", () => ponDir("corto"));
+$("opLargo").addEventListener("click", () => ponDir("largo"));
+$("opLeer").addEventListener("click", () => { desbloquearAudio(); leerCaptura(); });
+$("opCalcular").addEventListener("click", () => { desbloquearAudio(); hacerCalculo(true); });
+$("opLimpiar").addEventListener("click", () => { ["opEntrada", "opStop1", "opStop2", "opObj1", "opObj2"].forEach(id => $(id).value = ""); $("opCaptura").value = ""; texto($("opAnalisis"), ""); texto($("opError"), ""); $("opResultado").innerHTML = ""; });
+// Por voz: «calcula un corto», «calcula un largo entrada 46790 stop 47650 y 48550 objetivos 46000 y 45100»
+function numerosTras(t, palabra) {
+  const m = t.match(new RegExp("\\b" + palabra + "\\b(?:\\s+(?:en|de|a|el|los))?\\s+([\\d][\\d.,\\s]*?)(?:\\s+y\\s+([\\d][\\d.,\\s]*?))?(?=\\s+[a-z]|$)"));
+  return m ? [numeroDe(m[1]), m[2] ? numeroDe(m[2]) : NaN] : [NaN, NaN];
+}
+const ORDENES_OPERACION = [
+  { re: /^[¿¡]?(?:(?:oye|aranko),? )*(?:calcula(?:me)?|calcular|haz(?:me)?) (?:un|una) (?:corto|largo|short|long|operacion (?:de |en )?(?:btc|bitcoin)|operacion[ .!?]*$)(?![a-z])|^(?:calculate|compute) a (?:short|long)\b/, f: async (t) => {
+      const dir = /\b(corto|short)\b/.test(t) ? "corto" : /\b(largo|long)\b/.test(t) ? "largo" : "";
+      abrirPanel("btc"); if (dir) ponDir(dir);
+      const ent = numerosTras(t, "entrada")[0], st = numerosTras(t, "stops?"), ob = numerosTras(t, "(?:objetivos?|tp|take profit)");
+      const fmtN = (v) => fmt(v, (String(v).split(".")[1] || "").length);
+      if (ent > 0 || st[0] > 0 || ob[0] > 0) ["opEntrada", "opStop1", "opStop2", "opObj1", "opObj2"].forEach(id => $(id).value = "");   // no arrastra los niveles anteriores
+      if (ent > 0) $("opEntrada").value = fmtN(ent);
+      if (st[0] > 0) $("opStop1").value = fmtN(st[0]); if (st[1] > 0) $("opStop2").value = fmtN(st[1]);
+      if (ob[0] > 0) $("opObj1").value = fmtN(ob[0]); if (ob[1] > 0) $("opObj2").value = fmtN(ob[1]);
+      setTimeout(() => $("opCalc").scrollIntoView({ behavior: "smooth" }), 300);
+      if (!dir) { await decirYMostrar("¿Corto o largo?", "pensando"); return true; }
+      if (st[0] > 0) { const r = hacerCalculo(true); if (!r) await decirYMostrar($("opError").textContent || "No he podido calcular.", "pensando"); return true; }
+      await decirYMostrar(`Vale, un ${dir}. Sube la captura y pulsa «Leer captura», o dime la entrada, los stops y los objetivos.`, "pensando"); return true; } }
+];
+ORDENES.unshift(...ORDENES_ANGEL, ...ORDENES_OPERACION);
+// Al arrancar
+pintarBajoHora(); pintarRegistro();
 
 // =====================================================================
 // 19. ARRANQUE
