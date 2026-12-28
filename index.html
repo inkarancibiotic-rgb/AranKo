@@ -398,7 +398,7 @@
       Un toque en la cara: hablar. Dos toques: modo galáctico (con cara de robot). Deslizar hacia arriba: este menú.
       Mientras habla o escucha, un toque lo para. Por voz: «alarma a las…», «avísame en 10 minutos», «vamos a dar un paseo», «modo robot», «modo normal», «cállate», «ya puedes hablar», «qué hora es», «hablemos en inglés», «diálogo en inglés», «¿qué ves?», «pon la COPE», «apunta…», «recuerda que…», «adiós».
     </div>
-    <p class="tenue">AranKo v6.1 (fase 1, sin carrito).</p>
+    <p class="tenue">AranKo v6.1 + carrito.</p>
   </div>
 </section>
 
@@ -2630,5 +2630,6 @@ leerVueltaGoogle();
 anotar("sistema", "Un toque en la cara: hablar. Dos toques: modo robot galáctico. Desliza hacia arriba para el menú.", true);
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
+<script src="carrito.js"></script>
 </body>
 </html>

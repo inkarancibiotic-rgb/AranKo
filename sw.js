@@ -1,8 +1,8 @@
 // AranKo · service worker
 // Guarda solo los archivos de la propia app para que abra sin internet.
 // Nunca guarda respuestas de Gemini, Google, el tiempo ni BTC.
-const VERSION = "aranko-v6-1";
-const ARCHIVOS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
+const VERSION = "aranko-v6-1-carrito";
+const ARCHIVOS = ["./", "index.html", "carrito.js", "manifest.json", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
