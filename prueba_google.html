@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AranKo · prueba de agenda y correo</title>
+<style>
+body{background:#0b1218;color:#d8eaf2;font:18px/1.5 system-ui,sans-serif;margin:0;padding:20px;max-width:640px}
+label{display:block;margin:16px 0 6px;color:#9dbccb}
+input{width:100%;box-sizing:border-box;padding:14px;font-size:16px;background:#111c24;color:#fff;border:1px solid #38505e;border-radius:10px}
+button{margin-top:18px;padding:14px 22px;font-size:18px;background:#2ec4d6;color:#06222a;border:0;border-radius:10px}
+#estado{margin:18px 0;font-weight:600}
+li{margin-bottom:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<h1>Prueba de agenda y correo</h1>
+<label for="url">Dirección del script (termina en /exec)</label>
+<input id="url" autocomplete="off">
+<label for="clave">Clave</label>
+<input id="clave" type="password" autocomplete="off">
+<button id="probar">Probar</button>
+<div id="estado" role="status"></div>
+<h2>Agenda (7 días)</h2><ul id="agenda"></ul>
+<h2>Correos con etiqueta AranKo</h2><ul id="correos"></ul>
+<script>
+const $ = id => document.getElementById(id);
+const leer = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+$('url').value = leer('aranko_gs_url');
+$('clave').value = leer('aranko_gs_clave');
+function pintar(id, textos, vacio) {
+  $(id).replaceChildren(...(textos.length ? textos : [vacio]).map(t => {
+    const li = document.createElement('li'); li.textContent = t; return li;
+  }));
+}
+$('probar').onclick = async () => {
+  const url = $('url').value.trim(), clave = $('clave').value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
+    $('estado').textContent = 'La dirección no es correcta: debe empezar por https://script.google.com/macros/s/ y acabar en /exec';
+    return;
+  }
+  $('estado').textContent = 'Leyendo…';
+  $('agenda').replaceChildren(); $('correos').replaceChildren();
+  try {
+    // text/plain evita la consulta previa CORS, que Apps Script no responde
+    const r = await fetch(url, { method: 'POST', redirect: 'follow', credentials: 'omit',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ clave }) });
+    const d = await r.json();
+    if (!d.ok) { $('estado').textContent = 'El script responde: ' + d.error; return; }
+    guardar('aranko_gs_url', url); guardar('aranko_gs_clave', clave);
+    $('estado').textContent = '✅ Funciona';
+    const f = (s, dia) => new Date(s).toLocaleString('es-ES', dia
+      ? { weekday: 'short', day: 'numeric', month: 'short' }
+      : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    pintar('agenda', d.agenda.map(e => f(e.inicio, e.todoElDia) + ' · ' + e.titulo), 'Sin citas');
+    pintar('correos', d.correos.map(c => c.de + ' · ' + c.asunto), 'Sin correos nuevos con esa etiqueta');
+  } catch (e) {
+    $('estado').textContent = '❌ No conecta: ' + e.message;
+  }
+};
+</script>
+</body>
+</html>
